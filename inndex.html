@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="theme-color" content="#080b18"/>
+<title>QuickPay Bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#080b18;--card:#13172a;--card2:#1c2035;
+  --purple:#6c63ff;--green:#06d6a0;--red:#ff6b6b;--yellow:#ffd93d;--blue:#38bdf8;--orange:#fb923c;
+  --text:#fff;--muted:rgba(255,255,255,.42);--border:rgba(255,255,255,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Sora','Segoe UI','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;overscroll-behavior:none;}
+::-webkit-scrollbar{width:0;}
+.app{width:100%;max-width:430px;min-height:100vh;position:relative;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;animation:pageFade .25s ease both;}
+.page{display:none;padding-bottom:90px;min-height:100vh;}
+.page.active{display:block;animation:pageFade .25s ease both;}
+
+/* ── LOGIN / SPLASH ── */
+.splash{background:linear-gradient(160deg,#1a1060,#080b18);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 30px;text-align:center;}
+.splash-logo{width:80px;height:80px;border-radius:28px;background:linear-gradient(135deg,var(--purple),var(--green));display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px;box-shadow:0 8px 32px rgba(108,99,255,.4);}
+.splash-title{font-size:28px;font-weight:800;margin-bottom:6px;}
+.splash-sub{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:40px;}
+.splash-btn{width:100%;background:linear-gradient(135deg,var(--purple),#5a54d4);border:none;border-radius:18px;padding:17px;color:#fff;font-weight:800;font-size:16px;cursor:pointer;font-family:'Sora',sans-serif;margin-bottom:14px;}
+.splash-btn.outline{background:transparent;border:1.5px solid rgba(255,255,255,.2);color:var(--muted);}
+
+/* ── LOGIN SCREEN ── */
+.login-screen{background:var(--bg);min-height:100vh;padding:60px 24px 40px;}
+.back-btn{background:rgba(255,255,255,.07);border:none;border-radius:12px;padding:10px 14px;color:#fff;cursor:pointer;font-size:14px;font-family:'Sora',sans-serif;margin-bottom:28px;display:inline-flex;align-items:center;gap:6px;}
+.login-title{font-size:24px;font-weight:800;margin-bottom:6px;}
+.login-sub{color:var(--muted);font-size:13px;margin-bottom:32px;line-height:1.6;}
+.input-group{margin-bottom:18px;}
+.input-label{color:var(--muted);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;display:block;}
+.input-box{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:0 16px;display:flex;align-items:center;gap:10px;transition:border-color .2s;}
+.input-box:focus-within{border-color:var(--purple);}
+.input-box input{background:none;border:none;color:#fff;font-size:15px;font-weight:600;padding:15px 0;width:100%;font-family:'Sora',sans-serif;outline:none;}
+.input-box input::placeholder{color:rgba(255,255,255,.2);font-weight:400;}
+.input-box .ii{color:var(--purple);font-size:16px;flex-shrink:0;}
+.eye-toggle{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0;}
+.submit-btn{width:100%;background:linear-gradient(135deg,var(--purple),#5a54d4);border:none;border-radius:16px;padding:16px;color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:'Sora',sans-serif;margin-top:8px;}
+.forgot{text-align:center;margin-top:16px;color:var(--purple);font-size:13px;font-weight:600;cursor:pointer;}
+.register-link{text-align:center;margin-top:22px;color:var(--muted);font-size:13px;}
+.register-link span{color:var(--purple);font-weight:700;cursor:pointer;}
+
+/* ── HEADER ── */
+.grad-header{background:linear-gradient(145deg,#1a1060 0%,#0d0b2e 55%,#080b18 100%);padding:50px 22px 0;position:relative;overflow:hidden;}
+.grad-header::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(108,99,255,.18),transparent 70%);pointer-events:none;}
+.grad-header::after{content:'';position:absolute;top:30px;left:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(6,214,160,.12),transparent 70%);pointer-events:none;}
+.pg-hdr{background:linear-gradient(145deg,#1a1060 0%,#0d0b2e 60%,#080b18 100%);padding:54px 22px 26px;position:relative;overflow:hidden;}
+.pg-hdr::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(108,99,255,.15),transparent 70%);pointer-events:none;}
+.pg-title{font-weight:800;font-size:22px;margin-bottom:4px;}
+.pg-sub{color:var(--muted);font-size:12px;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;position:relative;z-index:1;}
+.av-wrap{display:flex;align-items:center;gap:12px;}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--green));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0;}
+.u-name{font-weight:700;font-size:14px;}
+.u-greet{color:var(--muted);font-size:11px;margin-bottom:2px;}
+.icon-btn{background:rgba(255,255,255,.08);border:none;border-radius:12px;padding:9px 12px;color:#fff;cursor:pointer;font-size:16px;position:relative;}
+.notif-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #0d0b2e;}
+
+/* ── BALANCE CARD ── */
+.bal-card{background:linear-gradient(135deg,rgba(108,99,255,.22),rgba(6,214,160,.09));border:1px solid rgba(108,99,255,.3);border-radius:24px;padding:24px 20px 20px;margin-bottom:24px;position:relative;z-index:1;}
+.bal-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.bal-lbl{color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.bal-amt{font-weight:800;font-size:32px;letter-spacing:-1px;line-height:1;min-height:38px;}
+.eye-btn{background:rgba(255,255,255,.1);border:none;border-radius:10px;padding:7px 10px;color:#aaa;cursor:pointer;font-size:16px;}
+.c-div{border:none;border-top:1px solid rgba(255,255,255,.08);margin:16px 0;}
+.c-bot{display:flex;justify-content:space-between;align-items:flex-end;}
+.acc-lbl{color:var(--muted);font-size:10px;letter-spacing:1px;margin-bottom:3px;}
+.acc-num{font-weight:700;font-size:15px;letter-spacing:2.5px;}
+.bk-name{color:var(--muted);font-size:10px;margin-top:2px;}
+.tier-badge{background:linear-gradient(135deg,var(--yellow),#ffb800);color:#1a0f00;font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;}
+.copy-btn{background:rgba(255,255,255,.08);border:none;border-radius:8px;padding:5px 9px;color:var(--muted);cursor:pointer;font-size:11px;font-family:'Sora',sans-serif;}
+
+/* ── QUICK ACTIONS ── */
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:26px;position:relative;z-index:1;}
+.qa-item{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;}
+.qa-icon{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:19px;transition:transform .15s;}
+.qa-icon:hover,.qa-icon:active{transform:scale(1.1);}
+.qa-lbl{color:var(--muted);font-size:10px;font-weight:600;text-align:center;}
+
+/* ── SAVINGS BANNER ── */
+.savings-banner{background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(108,99,255,.1));border:1px solid rgba(56,189,248,.2);border-radius:18px;padding:16px 18px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;}
+.sb-info .sb-title{color:var(--blue);font-weight:700;font-size:13px;}
+.sb-info .sb-sub{color:var(--muted);font-size:11px;margin-top:3px;}
+.sb-btn{background:linear-gradient(135deg,var(--blue),#0284c7);border:none;border-radius:10px;padding:9px 14px;color:#fff;font-weight:700;font-size:12px;cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap;}
+
+/* ── SECTIONS ── */
+.main{padding:20px 20px;}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.sec-title{font-weight:800;font-size:16px;}
+.see-all{color:var(--purple);font-weight:600;font-size:12px;cursor:pointer;}
+
+/* ── QUICK STATS ── */
+.quick-stats{display:flex;gap:10px;margin-bottom:22px;}
+.qs-box{flex:1;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;}
+.qs-icon{font-size:18px;margin-bottom:6px;}
+.qs-lbl{color:var(--muted);font-size:10px;margin-bottom:4px;}
+.qs-val{font-weight:800;font-size:14px;}
+
+/* ── TX LIST ── */
+.tx-list{display:flex;flex-direction:column;gap:8px;}
+.tx-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 16px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:background .15s;animation:fadeIn .3s ease both;}
+.tx-item:hover{background:var(--card2);}
+.tx-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.tx-desc{font-weight:600;font-size:13px;}
+.tx-date{color:var(--muted);font-size:11px;margin-top:2px;}
+.tx-amount{font-weight:800;font-size:13px;white-space:nowrap;}
+.tx-chevron{color:rgba(255,255,255,.18);font-size:14px;flex-shrink:0;}
+
+/* ── FILTER TABS ── */
+.filter-tabs{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px;}
+.ft{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:var(--muted);font-weight:600;font-size:12px;cursor:pointer;font-family:'Sora',sans-serif;transition:all .15s;}
+.ft.active{background:var(--purple);border-color:var(--purple);color:#fff;}
+
+/* ── CARDS PAGE ── */
+.cards-body{padding:20px;}
+.vc{background:linear-gradient(135deg,#6c63ff,#a78bfa 50%,#06d6a0);border-radius:22px;padding:26px 24px;margin-bottom:18px;position:relative;overflow:hidden;min-height:190px;}
+.vc::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07);}
+.vc::after{content:'';position:absolute;bottom:-50px;left:-30px;width:200px;height:200px;border-radius:50%;background:rgba(0,0,0,.1);}
+.vc-chip{width:36px;height:28px;background:linear-gradient(135deg,#ffd93d,#ffb800);border-radius:6px;margin-bottom:22px;position:relative;z-index:1;}
+.vc-num{font-size:16px;font-weight:700;letter-spacing:3px;margin-bottom:20px;position:relative;z-index:1;}
+.vc-bot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;}
+.vc-lbl{color:rgba(255,255,255,.6);font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.vc-v{font-weight:700;font-size:13px;}
+.vc-net{font-size:22px;font-weight:900;color:rgba(255,255,255,.8);}
+.card-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px;}
+.ca-btn{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 8px;color:#fff;font-weight:700;cursor:pointer;font-size:11px;font-family:'Sora',sans-serif;text-align:center;}
+.ca-btn:hover{background:var(--card2);}
+
+/* ── SAVINGS PAGE ── */
+.savings-body{padding:20px;}
+.sav-hero{background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(108,99,255,.12));border:1px solid rgba(56,189,248,.25);border-radius:22px;padding:22px 20px;margin-bottom:22px;}
+.sav-balance{font-size:28px;font-weight:800;color:var(--blue);margin-top:6px;}
+.sav-goal-bar{background:rgba(255,255,255,.08);border-radius:8px;height:8px;margin-top:14px;overflow:hidden;}
+.sav-goal-fill{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .5s;}
+.sav-goal-text{display:flex;justify-content:space-between;margin-top:6px;}
+.sav-goal-text span{color:var(--muted);font-size:11px;}
+.plan-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .15s;}
+.plan-card:hover{background:var(--card2);}
+.plan-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.plan-title{font-weight:700;font-size:14px;}
+.plan-sub{color:var(--muted);font-size:11px;margin-top:2px;}
+.plan-rate{font-weight:800;font-size:13px;color:var(--green);}
+
+/* ── STATS PAGE ── */
+.stats-body{padding:20px;}
+.period-tabs{display:flex;gap:8px;margin-bottom:20px;}
+.pt{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 6px;color:var(--muted);font-weight:700;cursor:pointer;font-size:12px;font-family:'Sora',sans-serif;text-align:center;transition:all .15s;}
+.pt.active{background:var(--purple);border-color:var(--purple);color:#fff;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:16px;}
+.chart-title{font-weight:700;font-size:14px;margin-bottom:16px;}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:100px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{border-radius:6px 6px 0 0;width:100%;transition:height .4s ease;min-height:4px;}
+.bar-lbl{color:var(--muted);font-size:9px;font-weight:600;}
+.stat-row{display:flex;gap:10px;margin-bottom:16px;}
+.stat-box{flex:1;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;}
+.sb-ic{font-size:18px;margin-bottom:8px;}
+.sb-l{color:var(--muted);font-size:10px;margin-bottom:4px;}
+.sb-v{font-weight:800;font-size:14px;}
+.cat-list{display:flex;flex-direction:column;gap:9px;}
+.cat-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 16px;display:flex;align-items:center;gap:12px;}
+.cat-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.cat-bw{flex:1;}
+.cat-nm{font-weight:600;font-size:13px;margin-bottom:5px;}
+.cat-bg{background:rgba(255,255,255,.07);border-radius:6px;height:6px;overflow:hidden;}
+.cat-fill{height:6px;border-radius:6px;transition:width .5s ease;}
+.cat-amt{font-weight:700;font-size:13px;white-space:nowrap;margin-left:8px;}
+
+/* ── SETTINGS PAGE ── */
+.settings-body{padding:20px 20px 10px;}
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:24px;}
+.pc-av{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--green));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0;}
+.pc-name{font-weight:700;font-size:16px;}
+.pc-bank{color:var(--muted);font-size:12px;margin-top:3px;}
+.pc-acc{color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:1px;}
+.sec-lbl{color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;padding-left:4px;}
+.settings-group{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:20px;}
+.sr{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border);}
+.sr:last-child{border-bottom:none;}
+.sr:hover,.sr:active{background:rgba(255,255,255,.04);}
+.sr-ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sr-text{flex:1;}
+.sr-title{font-weight:600;font-size:14px;}
+.sr-sub{color:var(--muted);font-size:11px;margin-top:2px;}
+.sr-val{color:var(--purple);font-size:12px;font-weight:700;margin-right:6px;}
+.sr-arrow{color:rgba(255,255,255,.2);font-size:16px;}
+.logout-btn{width:100%;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.25);border-radius:16px;padding:15px;color:var(--red);font-weight:700;font-size:15px;cursor:pointer;font-family:'Sora',sans-serif;margin-top:6px;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(13,17,40,.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-around;padding:10px 0 20px;z-index:200;}
+.nav-item{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.35;transition:opacity .2s;font-family:'Sora',sans-serif;padding:0 8px;}
+.nav-item.active{opacity:1;}
+.nav-icon{font-size:19px;}
+.nav-label{font-size:10px;font-weight:600;color:#888;}
+.nav-item.active .nav-label{color:var(--purple);}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--purple);margin-top:1px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:#00c853;color:#fff;padding:12px 24px;border-radius:30px;font-weight:700;font-size:13px;z-index:9999;transition:all .35s cubic-bezier(.4,2,.6,1);opacity:0;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.28);white-space:nowrap;max-width:92vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast.error{background:#ff3d00;}
+.toast.info{background:#6c63ff;}
+
+/* ── OVERLAY / SHEET ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,14,30,.76);z-index:500;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.sheet{background:#13172a;border-radius:26px 26px 0 0;width:100%;max-width:430px;padding:28px 24px 44px;box-shadow:0 -8px 48px rgba(0,0,0,.45);animation:slideUp .3s cubic-bezier(.4,2,.6,1);max-height:90vh;overflow-y:auto;}
+.sheet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.sheet-title{font-weight:800;font-size:18px;}
+.close-btn{background:rgba(255,255,255,.08);border:none;color:#aaa;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fl{color:var(--muted);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:7px;margin-top:16px;}
+.fw{background:var(--card2);border-radius:14px;padding:0 16px;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;transition:border-color .2s;}
+.fw:focus-within{border-color:var(--purple);}
+.fi{color:var(--purple);font-size:15px;flex-shrink:0;}
+.fw input,.fw select{background:none;border:none;color:#fff;font-size:15px;font-weight:600;padding:14px 0;width:100%;font-family:'Sora',sans-serif;outline:none;-webkit-appearance:none;}
+.fw input::placeholder{color:rgba(255,255,255,.22);font-weight:400;}
+.fw select option{background:#1c2035;color:#fff;}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.chip{flex:1;min-width:55px;background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.25);border-radius:10px;color:var(--purple);font-weight:700;font-size:12px;padding:9px 4px;cursor:pointer;font-family:'Sora',sans-serif;text-align:center;}
+.chip:hover{background:rgba(108,99,255,.22);}
+.hint{color:rgba(255,255,255,.2);font-size:11px;margin-top:10px;display:flex;align-items:flex-start;gap:6px;line-height:1.5;}
+.sbtn{width:100%;border:none;border-radius:16px;padding:16px;color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:'Sora',sans-serif;margin-top:18px;letter-spacing:.3px;}
+.sbtn.purple{background:linear-gradient(135deg,var(--purple),#5a54d4);}
+.sbtn.green{background:linear-gradient(135deg,var(--green),#00b386);color:#002b20;}
+.sbtn.yellow{background:linear-gradient(135deg,var(--yellow),#ffb800);color:#1a1000;}
+.sbtn.red{background:linear-gradient(135deg,#ff6b6b,#ff3d00);}
+.sbtn.blue{background:linear-gradient(135deg,var(--blue),#0284c7);}
+.sbtn.orange{background:linear-gradient(135deg,var(--orange),#ea580c);}
+.bal-box{background:rgba(108,99,255,.08);border:1px solid rgba(108,99,255,.2);border-radius:12px;padding:10px 16px;display:flex;justify-content:space-between;margin-bottom:2px;}
+.bal-box span:first-child{color:var(--muted);font-size:12px;}
+.bal-box span:last-child{color:var(--purple);font-weight:800;font-size:13px;}
+
+/* ── PIN DOTS / NUMPAD ── */
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:transparent;transition:all .15s;}
+.pin-dot.filled{background:var(--purple);border-color:var(--purple);transform:scale(1.1);}
+.pin-dot.error{background:var(--red);border-color:var(--red);}
+.numpad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px;}
+.np-btn{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:17px 10px;color:#fff;font-weight:800;font-size:20px;cursor:pointer;font-family:'Sora',sans-serif;transition:all .12s;text-align:center;}
+.np-btn:hover,.np-btn:active{background:rgba(108,99,255,.25);border-color:var(--purple);}
+.np-clear{color:var(--red);}
+.np-ok{background:linear-gradient(135deg,var(--purple),#5a54d4);border-color:var(--purple);}
+
+/* ── BANK / CONTACT GRIDS ── */
+.bank-tile{background:var(--card2);border:2px solid var(--border);border-radius:13px;padding:10px 6px 8px;cursor:pointer;text-align:center;transition:all .15s;font-family:'Sora',sans-serif;}
+.bank-tile:hover,.bank-tile.selected{border-color:var(--purple);background:rgba(108,99,255,.13);}
+.bt-logo{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin:0 auto 6px;}
+.bt-name{font-size:9px;font-weight:700;color:#fff;line-height:1.3;}
+.net-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.net-btn{background:var(--card2);border:2px solid var(--border);border-radius:14px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .15s;font-family:'Sora',sans-serif;}
+.net-btn:hover,.net-btn.selected{border-color:var(--purple);background:rgba(108,99,255,.12);}
+.net-btn .ni{font-size:22px;margin-bottom:6px;}
+.net-btn .nn{color:#fff;font-weight:700;font-size:13px;}
+.bill-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;}
+.bill-btn{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:13px 8px;cursor:pointer;text-align:center;font-family:'Sora',sans-serif;transition:all .15s;}
+.bill-btn:hover,.bill-btn.selected{border-color:var(--purple);background:rgba(108,99,255,.12);}
+.bill-btn .bi{font-size:20px;margin-bottom:5px;}
+.bill-btn .bn{color:#fff;font-weight:600;font-size:10px;}
+
+/* ── RECEIPT ROWS ── */
+.rr{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border);}
+.rr:last-child{border-bottom:none;}
+.rl{color:var(--muted);font-size:12px;}
+.rv{font-weight:700;font-size:12px;text-align:right;max-width:60%;}
+
+/* ── SUCCESS ── */
+.suc-hero{text-align:center;padding:10px 0 16px;}
+.suc-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--green),#00b386);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px;box-shadow:0 8px 24px rgba(6,214,160,.35);}
+.suc-icon.fail{background:linear-gradient(135deg,var(--red),#c93b3b);box-shadow:0 8px 24px rgba(255,107,107,.35);}
+.suc-title{font-weight:800;font-size:17px;margin-bottom:4px;}
+.suc-sub{color:var(--muted);font-size:12px;line-height:1.5;}
+
+/* ── OPAY-STYLE RECEIPT ── */
+.opay-receipt{background:#fff;border-radius:20px;color:#12131a;position:relative;margin-top:4px;}
+.opr-amtblock{text-align:center;padding:22px 16px 18px;}
+.opr-amt-lbl{color:#8b8b9a;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.opr-amount{font-weight:800;font-size:30px;letter-spacing:-.5px;color:#12131a;}
+.opr-to{color:#6b6b7a;font-size:12.5px;margin-top:6px;}
+.opr-divider{position:relative;height:0;border-top:1.5px dashed #e2e2ea;margin:0 0;}
+.opr-notch{position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:#13172a;}
+.opr-notch.l{left:-9px;}
+.opr-notch.r{right:-9px;}
+.opr-rows{padding:6px 18px 4px;}
+.opr-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:11px 0;border-bottom:1px solid #f0f0f4;}
+.opr-row:last-child{border-bottom:none;}
+.opr-lbl{color:#8b8b9a;font-size:12px;flex-shrink:0;}
+.opr-val{font-weight:700;font-size:12.5px;text-align:right;color:#12131a;}
+.opr-val.acct{color:var(--purple);font-family:monospace;letter-spacing:.5px;}
+.opr-val.ref{color:#8b8b9a;font-weight:600;font-size:11px;letter-spacing:.3px;}
+.opr-val.status{color:#00a884;}
+.opr-footer{text-align:center;padding:16px 16px 20px;border-top:1.5px dashed #e2e2ea;margin-top:4px;}
+.opr-logo{font-weight:800;font-size:13px;color:#6c63ff;letter-spacing:.3px;}
+.opr-foot-txt{color:#b3b3c0;font-size:10px;margin-top:4px;}
+
+/* ── LOAN PAGE ── */
+.loan-body{padding:20px;}
+.loan-hero{background:linear-gradient(135deg,rgba(251,146,60,.15),rgba(108,99,255,.1));border:1px solid rgba(251,146,60,.25);border-radius:22px;padding:22px 20px;margin-bottom:22px;}
+.loan-title-sm{color:var(--orange);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.loan-amt{font-size:26px;font-weight:800;color:var(--orange);}
+.loan-sub{color:var(--muted);font-size:12px;margin-top:6px;}
+.loan-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;cursor:pointer;transition:background .15s;}
+.loan-card:hover{background:var(--card2);}
+.loan-type{font-weight:700;font-size:14px;margin-bottom:4px;}
+.loan-detail{color:var(--muted);font-size:12px;}
+.loan-rate{color:var(--orange);font-weight:800;font-size:13px;float:right;margin-top:-20px;}
+
+/* ── CONTACT SEARCH ── */
+#contactDropdown::-webkit-scrollbar{width:4px;}
+#contactDropdown::-webkit-scrollbar-thumb{background:rgba(108,99,255,.3);border-radius:4px;}
+
+@-webkit-keyframes slideUp{from{-webkit-transform:translateY(100px);transform:translateY(100px);opacity:0;}to{-webkit-transform:translateY(0);transform:translateY(0);opacity:1;}}
+@keyframes slideUp{from{transform:translateY(100px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@-webkit-keyframes fadeIn{from{opacity:0;-webkit-transform:translateY(10px);transform:translateY(10px);}to{opacity:1;-webkit-transform:translateY(0);transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@-webkit-keyframes pageFade{from{opacity:0;-webkit-transform:translateY(8px);transform:translateY(8px);}to{opacity:1;-webkit-transform:translateY(0);transform:translateY(0);}}
+@keyframes pageFade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@-webkit-keyframes pop{0%{-webkit-transform:scale(.8);transform:scale(.8);opacity:0;}70%{-webkit-transform:scale(1.08);transform:scale(1.08);}100%{-webkit-transform:scale(1);transform:scale(1);opacity:1;}}
+@keyframes pop{0%{transform:scale(.8);opacity:0;}70%{transform:scale(1.08);}100%{transform:scale(1);opacity:1;}}
+.pop{-webkit-animation:pop .4s cubic-bezier(.4,2,.6,1);animation:pop .4s cubic-bezier(.4,2,.6,1);}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+
+<!-- ════════════════ SPLASH ════════════════ -->
+<div class="screen active" id="screen-splash">
+  <div class="splash">
+    <div class="splash-logo">🏦</div>
+    <h1 class="splash-title">QuickPay Bank</h1>
+    <p class="splash-sub">Fast, secure & reliable banking.<br/>Send money, pay bills, save & more.</p>
+    <button class="splash-btn" onclick="showScreen('screen-login')">Get Started</button>
+    <button class="splash-btn outline" onclick="showScreen('screen-login')">I already have an account</button>
+    <p style="color:var(--muted);font-size:11px;margin-top:24px;">Insured by NDIC • CBN Licensed</p>
+  </div>
+</div>
+
+<!-- ════════════════ LOGIN ════════════════ -->
+<div class="screen" id="screen-login">
+  <div class="login-screen">
+    <button class="back-btn" onclick="showScreen('screen-splash')">← Back</button>
+    <h2 class="login-title">Welcome Back 👋</h2>
+    <p class="login-sub">Log in to your QuickPay account to continue.</p>
+    <div class="input-group">
+      <label class="input-label">Phone Number or Email</label>
+      <div class="input-box"><span class="ii">📞</span><input type="text" id="loginPhone" placeholder="08012345678" value="08012345678"/></div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <div class="input-box">
+        <span class="ii">🔒</span>
+        <input type="password" id="loginPass" placeholder="Enter password" value="password"/>
+        <button class="eye-toggle" onclick="togglePass()">👁️</button>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="doLogin()">Log In</button>
+    <p class="forgot" onclick="showToast('OTP sent to your phone 📱','info')">Forgot Password?</p>
+    <p class="register-link">New to QuickPay? <span onclick="showToast('Registration coming soon!','info')">Create Account</span></p>
+  </div>
+</div>
+
+<!-- ════════════════ MAIN APP ════════════════ -->
+<div class="screen" id="screen-app">
+
+<!-- ═══════ HOME PAGE ═══════ -->
+<div class="page active" id="page-home">
+  <div class="grad-header">
+    <div class="topbar">
+      <div class="av-wrap">
+        <div class="avatar" id="avatarEl">BH</div>
+        <div>
+          <div class="u-greet">Good day 👋</div>
+          <div class="u-name" id="displayName">Bwala Haruna</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="openSheet('notifSheet')">🔔<div class="notif-badge" id="notifBadge"></div></button>
+    </div>
+
+    <div class="bal-card">
+      <div class="bal-top">
+        <div>
+          <div class="bal-lbl">Available Balance</div>
+          <div class="bal-amt" id="balDisplay">₦125,450.00</div>
+        </div>
+        <button class="eye-btn" id="eyeBtn" onclick="toggleBal()">👁️</button>
+      </div>
+      <hr class="c-div"/>
+      <div class="c-bot">
+        <div>
+          <div class="acc-lbl">Account Number</div>
+          <div class="acc-num" id="displayAccNum">8012345678</div>
+          <div class="bk-name" id="displayBankName">QuickPay Bank</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+          <div class="tier-badge">⭐ Premium</div>
+          <button class="copy-btn" onclick="copyAccNum()">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="qa-grid">
+      <button class="qa-item" onclick="openSheet('transferSheet')"><div class="qa-icon" style="background:rgba(108,99,255,.15);border:1.5px solid rgba(108,99,255,.3);">💸</div><span class="qa-lbl">Transfer</span></button>
+      <button class="qa-item" onclick="openSheet('airtimeSheet')"><div class="qa-icon" style="background:rgba(255,107,107,.15);border:1.5px solid rgba(255,107,107,.3);">📱</div><span class="qa-lbl">Airtime</span></button>
+      <button class="qa-item" onclick="openSheet('dataSheet')"><div class="qa-icon" style="background:rgba(56,189,248,.15);border:1.5px solid rgba(56,189,248,.3);">📶</div><span class="qa-lbl">Data</span></button>
+      <button class="qa-item" onclick="openSheet('billsSheet')"><div class="qa-icon" style="background:rgba(255,217,61,.15);border:1.5px solid rgba(255,217,61,.3);">💡</div><span class="qa-lbl">Bills</span></button>
+      <button class="qa-item" onclick="openSheet('addFundsSheet')"><div class="qa-icon" style="background:rgba(6,214,160,.15);border:1.5px solid rgba(6,214,160,.3);">➕</div><span class="qa-lbl">Add Money</span></button>
+      <button class="qa-item" onclick="setNav('savings')"><div class="qa-icon" style="background:rgba(56,189,248,.15);border:1.5px solid rgba(56,189,248,.3);">🏦</div><span class="qa-lbl">Savings</span></button>
+      <button class="qa-item" onclick="setNav('loans')"><div class="qa-icon" style="background:rgba(251,146,60,.15);border:1.5px solid rgba(251,146,60,.3);">💼</div><span class="qa-lbl">Loans</span></button>
+      <button class="qa-item" onclick="setNav('cards')"><div class="qa-icon" style="background:rgba(167,139,250,.15);border:1.5px solid rgba(167,139,250,.3);">💳</div><span class="qa-lbl">Cards</span></button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="quick-stats">
+      <div class="qs-box">
+        <div class="qs-icon">📤</div>
+        <div class="qs-lbl">Total Sent</div>
+        <div class="qs-val" id="totalSent" style="color:var(--red);">₦0</div>
+      </div>
+      <div class="qs-box">
+        <div class="qs-icon">📥</div>
+        <div class="qs-lbl">Total Received</div>
+        <div class="qs-val" id="totalReceived" style="color:var(--green);">₦0</div>
+      </div>
+      <div class="qs-box">
+        <div class="qs-icon">🏦</div>
+        <div class="qs-lbl">Savings</div>
+        <div class="qs-val" id="savingsDisplay" style="color:var(--blue);">₦0</div>
+      </div>
+    </div>
+
+    <div class="savings-banner">
+      <div class="sb-info">
+        <div class="sb-title">💰 Earn 12% p.a. Interest</div>
+        <div class="sb-sub">Open a savings plan today</div>
+      </div>
+      <button class="sb-btn" onclick="setNav('savings')">Start Saving</button>
+    </div>
+
+    <div class="sec-hdr">
+      <span class="sec-title">Recent Transactions</span>
+      <span class="see-all" onclick="setNav('stats')">See all</span>
+    </div>
+    <div class="filter-tabs" id="filterTabs">
+      <button class="ft active" onclick="filterTx('all',this)">All</button>
+      <button class="ft" onclick="filterTx('transfer',this)">Transfer</button>
+      <button class="ft" onclick="filterTx('airtime',this)">Airtime</button>
+      <button class="ft" onclick="filterTx('data',this)">Data</button>
+      <button class="ft" onclick="filterTx('bills',this)">Bills</button>
+      <button class="ft" onclick="filterTx('income',this)">Income</button>
+      <button class="ft" onclick="filterTx('savings',this)">Savings</button>
+      <button class="ft" onclick="filterTx('loan',this)">Loan</button>
+    </div>
+    <div class="tx-list" id="txList"></div>
+  </div>
+</div>
+
+<!-- ═══════ CARDS PAGE ═══════ -->
+<div class="page" id="page-cards">
+  <div class="pg-hdr"><div class="pg-title">My Cards</div><div class="pg-sub">Manage your virtual &amp; physical cards</div></div>
+  <div class="cards-body">
+    <div class="vc">
+      <div class="vc-chip"></div>
+      <div class="vc-num" id="cardNum">•••• •••• •••• 4582</div>
+      <div class="vc-bot">
+        <div><div class="vc-lbl">Card Holder</div><div class="vc-v" id="cardHolder">Bwala Haruna</div></div>
+        <div><div class="vc-lbl">Expires</div><div class="vc-v">09/28</div></div>
+        <div class="vc-net">VISA</div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="ca-btn" onclick="openSheet('freezeSheet')">❄️ Freeze</button>
+      <button class="ca-btn" onclick="openSheet('cardLimitSheet')">💳 Set Limit</button>
+      <button class="ca-btn" onclick="openSheet('newCardSheet')">➕ New Card</button>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">Card Transactions</span></div>
+    <div class="tx-list" id="cardTxList"></div>
+  </div>
+</div>
+
+<!-- ═══════ SAVINGS PAGE ═══════ -->
+<div class="page" id="page-savings">
+  <div class="pg-hdr"><div class="pg-title">Savings & Investments</div><div class="pg-sub">Grow your money faster</div></div>
+  <div class="savings-body">
+    <div class="sav-hero">
+      <div class="bal-lbl">Total Savings Balance</div>
+      <div class="sav-balance" id="savBalDisplay">₦0.00</div>
+      <div id="savGoalWrap" style="display:none;">
+        <div class="sav-goal-bar"><div class="sav-goal-fill" id="savGoalFill" style="width:0%;"></div></div>
+        <div class="sav-goal-text"><span id="savGoalPct">0%</span><span>Goal: <span id="savGoalAmt">₦0</span></span></div>
+      </div>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">Savings Plans</span></div>
+    <div class="plan-card" onclick="openSheet('targetSavingsSheet')">
+      <div class="plan-icon" style="background:rgba(56,189,248,.15);">🎯</div>
+      <div style="flex:1">
+        <div class="plan-title">Target Savings</div>
+        <div class="plan-sub">Save towards a specific goal</div>
+      </div>
+      <div class="plan-rate">12% p.a.</div>
+    </div>
+    <div class="plan-card" onclick="openSheet('flexSavingsSheet')">
+      <div class="plan-icon" style="background:rgba(6,214,160,.15);">💚</div>
+      <div style="flex:1">
+        <div class="plan-title">Flex Savings</div>
+        <div class="plan-sub">Save & withdraw anytime</div>
+      </div>
+      <div class="plan-rate">8% p.a.</div>
+    </div>
+    <div class="plan-card" onclick="openSheet('fixedDepositSheet')">
+      <div class="plan-icon" style="background:rgba(255,217,61,.15);">🔒</div>
+      <div style="flex:1">
+        <div class="plan-title">Fixed Deposit</div>
+        <div class="plan-sub">Lock funds for higher returns</div>
+      </div>
+      <div class="plan-rate">15% p.a.</div>
+    </div>
+    <div class="plan-card" onclick="openSheet('kidsAccountSheet')">
+      <div class="plan-icon" style="background:rgba(251,146,60,.15);">👶</div>
+      <div style="flex:1">
+        <div class="plan-title">Kids Account</div>
+        <div class="plan-sub">Save for your child's future</div>
+      </div>
+      <div class="plan-rate">10% p.a.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ LOANS PAGE ═══════ -->
+<div class="page" id="page-loans">
+  <div class="pg-hdr"><div class="pg-title">Loans & Credit</div><div class="pg-sub">Fast loans, instant approval</div></div>
+  <div class="loan-body">
+    <div class="loan-hero">
+      <div class="loan-title-sm">💼 Your Credit Limit</div>
+      <div class="loan-amt">₦500,000</div>
+      <div class="loan-sub">Repay in 1-12 months · Low interest</div>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">Loan Products</span></div>
+    <div class="loan-card" onclick="openSheet('quickLoanSheet')">
+      <div class="loan-rate">4% / month</div>
+      <div class="loan-type">⚡ Quick Loan</div>
+      <div class="loan-detail">₦5,000 – ₦200,000 · Instant disbursement</div>
+    </div>
+    <div class="loan-card" onclick="openSheet('salaryLoanSheet')">
+      <div class="loan-rate">2.5% / month</div>
+      <div class="loan-type">💼 Salary Advance</div>
+      <div class="loan-detail">Up to 3× your monthly salary · Auto repayment</div>
+    </div>
+    <div class="loan-card" onclick="openSheet('businessLoanSheet')">
+      <div class="loan-rate">3% / month</div>
+      <div class="loan-type">🏢 Business Loan</div>
+      <div class="loan-detail">₦100,000 – ₦5,000,000 · 12 months</div>
+    </div>
+    <div class="loan-card" onclick="openSheet('overdraftSheet')">
+      <div class="loan-rate">1.5% / month</div>
+      <div class="loan-type">🔄 Overdraft Facility</div>
+      <div class="loan-detail">Up to ₦100,000 auto-credit when balance is low</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ STATS PAGE ═══════ -->
+<div class="page" id="page-stats">
+  <div class="pg-hdr"><div class="pg-title">Statistics</div><div class="pg-sub">Your financial overview</div></div>
+  <div class="stats-body">
+    <div class="period-tabs">
+      <button class="pt active" id="pb-week" onclick="setPeriod('week')">Week</button>
+      <button class="pt" id="pb-month" onclick="setPeriod('month')">Month</button>
+      <button class="pt" id="pb-year" onclick="setPeriod('year')">Year</button>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title" id="chartTitle">Spending – This Week</div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sb-ic">📤</div><div class="sb-l">Total Spent</div><div class="sb-v" id="statSpent" style="color:var(--red);">₦0</div></div>
+      <div class="stat-box"><div class="sb-ic">📥</div><div class="sb-l">Received</div><div class="sb-v" id="statReceived" style="color:var(--green);">₦0</div></div>
+      <div class="stat-box"><div class="sb-ic">📊</div><div class="sb-l">Net Flow</div><div class="sb-v" id="statNet">₦0</div></div>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">By Category</span></div>
+    <div class="cat-list" id="catList"></div>
+  </div>
+</div>
+
+<!-- ═══════ SETTINGS PAGE ═══════ -->
+<div class="page" id="page-settings">
+  <div class="pg-hdr"><div class="pg-title">Settings</div><div class="pg-sub">Manage your account</div></div>
+  <div class="settings-body">
+    <div class="profile-card">
+      <div class="pc-av" id="setAvatar">BH</div>
+      <div>
+        <div class="pc-name" id="setName">Bwala Haruna Nziyambury</div>
+        <div class="pc-bank" id="setBank">QuickPay Bank</div>
+        <div class="pc-acc" id="setAcc">Acc: 8012345678</div>
+      </div>
+    </div>
+    <div class="sec-lbl">Account Settings</div>
+    <div class="settings-group">
+      <div class="sr" onclick="openSheet('nameSheet')"><div class="sr-ic" style="background:rgba(108,99,255,.15);">👤</div><div class="sr-text"><div class="sr-title">Edit Name</div><div class="sr-sub">Change display name</div></div><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('accountSheet')"><div class="sr-ic" style="background:rgba(6,214,160,.15);">🏦</div><div class="sr-text"><div class="sr-title">Account Number</div><div class="sr-sub" id="setAccPreview">8012345678</div></div><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('bankSheet')"><div class="sr-ic" style="background:rgba(255,217,61,.15);">🏛️</div><div class="sr-text"><div class="sr-title">Bank Name</div><div class="sr-sub" id="setBankPreview">QuickPay Bank</div></div><span class="sr-arrow">›</span></div>
+    </div>
+    <div class="sec-lbl">Balance & Wallet</div>
+    <div class="settings-group">
+      <div class="sr" onclick="openSheet('balanceSheet')"><div class="sr-ic" style="background:rgba(108,99,255,.15);">💰</div><div class="sr-text"><div class="sr-title">Edit Balance</div><div class="sr-sub">Set account balance</div></div><span class="sr-val" id="setBalPreview">₦125,450.00</span><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('addFundsSheet')"><div class="sr-ic" style="background:rgba(6,214,160,.15);">➕</div><div class="sr-text"><div class="sr-title">Add Funds</div><div class="sr-sub">Top up wallet</div></div><span class="sr-arrow">›</span></div>
+    </div>
+    <div class="sec-lbl">Security</div>
+    <div class="settings-group">
+      <div class="sr" onclick="openSheet('pinSheet')"><div class="sr-ic" style="background:rgba(255,107,107,.15);">🔒</div><div class="sr-text"><div class="sr-title">Change PIN</div><div class="sr-sub">Update transaction PIN</div></div><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('changePasswordSheet')"><div class="sr-ic" style="background:rgba(255,107,107,.15);">🔑</div><div class="sr-text"><div class="sr-title">Change Password</div><div class="sr-sub">Update login password</div></div><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('bvnSheet')"><div class="sr-ic" style="background:rgba(6,214,160,.15);">🪪</div><div class="sr-text"><div class="sr-title">BVN Verification</div><div class="sr-sub" id="bvnStatus">Not Verified</div></div><span class="sr-arrow">›</span></div>
+    </div>
+    <div class="sec-lbl">Preferences</div>
+    <div class="settings-group">
+      <div class="sr" onclick="openSheet('notifSettingsSheet')"><div class="sr-ic" style="background:rgba(56,189,248,.15);">🔔</div><div class="sr-text"><div class="sr-title">Notifications</div><div class="sr-sub">Manage alerts</div></div><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('limitsSheet')"><div class="sr-ic" style="background:rgba(255,217,61,.15);">📊</div><div class="sr-text"><div class="sr-title">Transaction Limits</div><div class="sr-sub">Daily &amp; single limits</div></div><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('supportSheet')"><div class="sr-ic" style="background:rgba(6,214,160,.15);">💬</div><div class="sr-text"><div class="sr-title">Help &amp; Support</div><div class="sr-sub">Chat, call, FAQs</div></div><span class="sr-arrow">›</span></div>
+      <div class="sr" onclick="openSheet('aboutSheet')"><div class="sr-ic" style="background:rgba(108,99,255,.15);">ℹ️</div><div class="sr-text"><div class="sr-title">About QuickPay</div><div class="sr-sub">Version 2.1.0</div></div><span class="sr-arrow">›</span></div>
+    </div>
+    <button class="logout-btn" onclick="openSheet('logoutSheet')">🚪&nbsp; Log Out</button>
+  </div>
+</div>
+
+<!-- ═══════ BOTTOM NAV ═══════ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="setNav('home')"><span class="nav-icon">🏠</span><span class="nav-label">Home</span><div class="nav-dot"></div></button>
+  <button class="nav-item" id="nav-cards" onclick="setNav('cards')"><span class="nav-icon">💳</span><span class="nav-label">Cards</span></button>
+  <button class="nav-item" id="nav-savings" onclick="setNav('savings')"><span class="nav-icon">🏦</span><span class="nav-label">Savings</span></button>
+  <button class="nav-item" id="nav-stats" onclick="setNav('stats')"><span class="nav-icon">📊</span><span class="nav-label">Stats</span></button>
+  <button class="nav-item" id="nav-settings" onclick="setNav('settings')"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button>
+</nav>
+</div><!-- end screen-app -->
+
+<!-- ══════════════════════ ALL SHEETS ══════════════════════ -->
+
+<!-- TRANSFER -->
+<div class="overlay" id="transferSheet" onclick="bgClick(event,'transferSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">💸 Send Money</span><button class="close-btn" onclick="closeSheet('transferSheet')">✕</button></div>
+  <div class="bal-box"><span>Available Balance</span><span id="trBal">₦0</span></div>
+  <div class="fl">Search or Select Recipient</div>
+  <div class="fw" style="margin-bottom:10px;"><span class="fi">🔍</span><input type="text" id="trTo" placeholder="Name or account number…" oninput="filterContacts()" autocomplete="off"/></div>
+  <div id="selectedContactDisplay" style="display:none;background:rgba(108,99,255,.12);border:1.5px solid var(--purple);border-radius:14px;padding:11px 16px;margin-bottom:10px;align-items:center;gap:12px;">
+    <div id="selContactAvatar" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;"></div>
+    <div style="flex:1;"><div id="selContactName" style="font-weight:700;font-size:14px;"></div><div id="selContactAcct" style="color:var(--muted);font-size:11px;margin-top:2px;"></div></div>
+    <button onclick="clearContact()" style="background:rgba(255,255,255,.1);border:none;border-radius:8px;padding:5px 10px;color:#aaa;cursor:pointer;font-size:12px;font-family:'Sora',sans-serif;">✕</button>
+  </div>
+  <div id="contactDropdown" style="display:none;background:var(--card2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:10px;max-height:200px;overflow-y:auto;"></div>
+  <div class="fl">Recipient Account Number</div>
+  <div class="fw" style="margin-bottom:10px;"><span class="fi">🔢</span><input type="text" id="trAcctNum" placeholder="10-digit account number" inputmode="numeric" maxlength="10"/></div>
+  <div class="fl">Recipient Name <span style="color:rgba(255,255,255,.2);font-size:9px;">(AS IT APPEARS ON RECEIPT)</span></div>
+  <div class="fw"><span class="fi">🪪</span><input type="text" id="trRecipientName" placeholder=""/></div>
+  <div class="fl">Select Receiver's Bank</div>
+  <div class="fw" id="bankSearchWrap" style="margin-bottom:10px;"><span class="fi">🔍</span><input type="text" id="bankSearch" placeholder="Search bank…" oninput="filterBanks()"/></div>
+  <div id="selectedBankDisplay" style="display:none;background:rgba(108,99,255,.12);border:1.5px solid var(--purple);border-radius:14px;padding:11px 16px;margin-bottom:10px;align-items:center;gap:12px;">
+    <div id="selBankLogo" style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;"></div>
+    <div style="flex:1;"><div id="selBankName" style="font-weight:700;font-size:14px;"></div><div style="color:var(--muted);font-size:11px;">Tap to change</div></div>
+    <button onclick="clearBankSelection()" style="background:rgba(255,255,255,.1);border:none;border-radius:8px;padding:5px 10px;color:#aaa;cursor:pointer;font-size:12px;font-family:'Sora',sans-serif;">Change</button>
+  </div>
+  <div id="bankGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;max-height:200px;overflow-y:auto;margin-bottom:4px;"></div>
+  <div class="fl">Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="trAmt" placeholder="0.00" min="1"/></div>
+  <div class="chips">
+    <button class="chip" onclick="setVal('trAmt',1000)">₦1k</button>
+    <button class="chip" onclick="setVal('trAmt',5000)">₦5k</button>
+    <button class="chip" onclick="setVal('trAmt',10000)">₦10k</button>
+    <button class="chip" onclick="setVal('trAmt',50000)">₦50k</button>
+  </div>
+  <div class="fl">Note (Optional)</div>
+  <div class="fw"><span class="fi">📝</span><input type="text" id="trNote" placeholder="What's this for?"/></div>
+  <button class="sbtn purple" onclick="doTransfer()">Continue →</button>
+</div>
+</div>
+
+<!-- AIRTIME -->
+<div class="overlay" id="airtimeSheet" onclick="bgClick(event,'airtimeSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">📱 Buy Airtime</span><button class="close-btn" onclick="closeSheet('airtimeSheet')">✕</button></div>
+  <div class="bal-box"><span>Balance</span><span id="atBal">₦0</span></div>
+  <div class="fl">Select Network</div>
+  <div class="net-grid">
+    <button class="net-btn" id="net-mtn" onclick="selectNet('mtn')"><div class="ni">🟡</div><div class="nn">MTN</div></button>
+    <button class="net-btn" id="net-airtel" onclick="selectNet('airtel')"><div class="ni">🔴</div><div class="nn">Airtel</div></button>
+    <button class="net-btn" id="net-glo" onclick="selectNet('glo')"><div class="ni">🟢</div><div class="nn">Glo</div></button>
+    <button class="net-btn" id="net-9mobile" onclick="selectNet('9mobile')"><div class="ni">🔵</div><div class="nn">9Mobile</div></button>
+  </div>
+  <div class="fl">Phone Number</div>
+  <div class="fw"><span class="fi">📞</span><input type="tel" id="atPhone" placeholder="08012345678" maxlength="11" inputmode="numeric"/></div>
+  <div class="fl">Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="atAmt" placeholder="0.00" min="50"/></div>
+  <div class="chips">
+    <button class="chip" onclick="setVal('atAmt',100)">₦100</button>
+    <button class="chip" onclick="setVal('atAmt',200)">₦200</button>
+    <button class="chip" onclick="setVal('atAmt',500)">₦500</button>
+    <button class="chip" onclick="setVal('atAmt',1000)">₦1k</button>
+    <button class="chip" onclick="setVal('atAmt',2000)">₦2k</button>
+  </div>
+  <button class="sbtn red" onclick="buyAirtime()">Buy Airtime ✓</button>
+</div>
+</div>
+
+<!-- DATA BUNDLE -->
+<div class="overlay" id="dataSheet" onclick="bgClick(event,'dataSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">📶 Buy Data Bundle</span><button class="close-btn" onclick="closeSheet('dataSheet')">✕</button></div>
+  <div class="bal-box"><span>Balance</span><span id="dtBal">₦0</span></div>
+  <div class="fl">Select Network</div>
+  <div class="net-grid">
+    <button class="net-btn" id="dnet-mtn" onclick="selectDataNet('mtn')"><div class="ni">🟡</div><div class="nn">MTN</div></button>
+    <button class="net-btn" id="dnet-airtel" onclick="selectDataNet('airtel')"><div class="ni">🔴</div><div class="nn">Airtel</div></button>
+    <button class="net-btn" id="dnet-glo" onclick="selectDataNet('glo')"><div class="ni">🟢</div><div class="nn">Glo</div></button>
+    <button class="net-btn" id="dnet-9mobile" onclick="selectDataNet('9mobile')"><div class="ni">🔵</div><div class="nn">9Mobile</div></button>
+  </div>
+  <div class="fl">Select Data Plan</div>
+  <div id="dataPlansGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;"></div>
+  <div class="fl">Phone Number</div>
+  <div class="fw"><span class="fi">📞</span><input type="tel" id="dtPhone" placeholder="08012345678" maxlength="11" inputmode="numeric"/></div>
+  <button class="sbtn blue" onclick="buyData()">Buy Data ✓</button>
+</div>
+</div>
+
+<!-- BILLS -->
+<div class="overlay" id="billsSheet" onclick="bgClick(event,'billsSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">💡 Pay Bills</span><button class="close-btn" onclick="closeSheet('billsSheet')">✕</button></div>
+  <div class="bal-box"><span>Balance</span><span id="blBal">₦0</span></div>
+  <div class="fl">Select Bill Type</div>
+  <div class="bill-grid">
+    <button class="bill-btn" onclick="selectBill('electricity',this)"><div class="bi">⚡</div><div class="bn">Electricity</div></button>
+    <button class="bill-btn" onclick="selectBill('dstv',this)"><div class="bi">📺</div><div class="bn">DSTV</div></button>
+    <button class="bill-btn" onclick="selectBill('gotv',this)"><div class="bi">📡</div><div class="bn">GoTV</div></button>
+    <button class="bill-btn" onclick="selectBill('water',this)"><div class="bi">💧</div><div class="bn">Water</div></button>
+    <button class="bill-btn" onclick="selectBill('internet',this)"><div class="bi">🌐</div><div class="bn">Internet</div></button>
+    <button class="bill-btn" onclick="selectBill('waec',this)"><div class="bi">📚</div><div class="bn">WAEC/NECO</div></button>
+    <button class="bill-btn" onclick="selectBill('betting',this)"><div class="bi">🎰</div><div class="bn">Betting</div></button>
+    <button class="bill-btn" onclick="selectBill('government',this)"><div class="bi">🏛️</div><div class="bn">Govt Levy</div></button>
+    <button class="bill-btn" onclick="selectBill('health',this)"><div class="bi">🏥</div><div class="bn">HMO/Health</div></button>
+  </div>
+  <div id="metreNameWrap" style="display:none;">
+    <div class="fl">Electricity Provider (DISCO)</div>
+    <div class="fw"><span class="fi">🏢</span><select id="blDisco">
+      <option value="EKEDC">EKEDC – Eko Electricity</option>
+      <option value="IKEDC">IKEDC – Ikeja Electric</option>
+      <option value="AEDC">AEDC – Abuja Electricity</option>
+      <option value="PHED">PHED – Port Harcourt Electricity</option>
+      <option value="IBEDC">IBEDC – Ibadan Electricity</option>
+      <option value="KEDCO">KEDCO – Kano Electricity</option>
+      <option value="JED">JED – Jos Electricity</option>
+      <option value="KAEDCO">KAEDCO – Kaduna Electricity</option>
+      <option value="EEDC">EEDC – Enugu Electricity</option>
+      <option value="BEDC">BEDC – Benin Electricity</option>
+      <option value="YEDC">YEDC – Yola Electricity</option>
+    </select></div>
+    <div class="fl">Meter Type</div>
+    <div class="fw"><span class="fi">🔌</span><select id="blMeterType" onchange="toggleMeterType()">
+      <option value="prepaid">Prepaid</option>
+      <option value="postpaid">Postpaid</option>
+    </select></div>
+    <div class="fl">Metre Name / Address</div>
+    <div class="fw"><span class="fi">🏠</span><input type="text" id="blMetreName" placeholder="e.g. Home, Shop, Office"/></div>
+  </div>
+  <div class="fl" id="blAcctLabel">Meter / Account No.</div>
+  <div class="fw"><span class="fi">🔢</span><input type="text" id="blAcct" placeholder="Enter meter or account number"/></div>
+  <div class="fl">Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="blAmt" placeholder="0.00" min="100"/></div>
+  <div class="chips">
+    <button class="chip" onclick="setVal('blAmt',1000)">₦1k</button>
+    <button class="chip" onclick="setVal('blAmt',3000)">₦3k</button>
+    <button class="chip" onclick="setVal('blAmt',5000)">₦5k</button>
+    <button class="chip" onclick="setVal('blAmt',10000)">₦10k</button>
+  </div>
+  <button class="sbtn yellow" onclick="payBill()">Pay Bill ✓</button>
+</div>
+</div>
+
+<!-- ADD MONEY -->
+<div class="overlay" id="addFundsSheet" onclick="bgClick(event,'addFundsSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">➕ Add Money</span><button class="close-btn" onclick="closeSheet('addFundsSheet')">✕</button></div>
+  <div class="bal-box"><span>Current Balance</span><span id="afBal">₦0</span></div>
+  <div class="fl">Payment Method</div>
+  <div class="fw"><span class="fi">🏦</span><select id="afMethod"><option>Bank Transfer</option><option>Debit Card</option><option>USSD</option><option>Cash Deposit</option></select></div>
+  <div class="fl">Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;color:var(--green);">₦</span><input type="number" id="afAmt" placeholder="0.00" min="1"/></div>
+  <div class="chips">
+    <button class="chip" style="color:var(--green);border-color:rgba(6,214,160,.3);" onclick="setVal('afAmt',5000)">₦5k</button>
+    <button class="chip" style="color:var(--green);border-color:rgba(6,214,160,.3);" onclick="setVal('afAmt',20000)">₦20k</button>
+    <button class="chip" style="color:var(--green);border-color:rgba(6,214,160,.3);" onclick="setVal('afAmt',50000)">₦50k</button>
+    <button class="chip" style="color:var(--green);border-color:rgba(6,214,160,.3);" onclick="setVal('afAmt',100000)">₦100k</button>
+  </div>
+  <button class="sbtn green" onclick="addFunds()">Add Money ✓</button>
+</div>
+</div>
+
+<!-- SAVINGS SHEETS -->
+<div class="overlay" id="targetSavingsSheet" onclick="bgClick(event,'targetSavingsSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🎯 Target Savings</span><button class="close-btn" onclick="closeSheet('targetSavingsSheet')">✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:4px;">Save towards a goal and earn 12% p.a. interest. Locked until goal date.</p>
+  <div class="fl">Savings Goal Name</div>
+  <div class="fw"><span class="fi">🎯</span><input type="text" id="tsGoalName" placeholder="e.g. New Car, House Rent…"/></div>
+  <div class="fl">Target Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="tsTarget" placeholder="0.00"/></div>
+  <div class="fl">Initial Deposit (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="tsDeposit" placeholder="0.00"/></div>
+  <div class="fl">Target Date</div>
+  <div class="fw"><span class="fi">📅</span><input type="date" id="tsDate"/></div>
+  <button class="sbtn blue" onclick="startTargetSavings()">Start Saving ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="flexSavingsSheet" onclick="bgClick(event,'flexSavingsSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">💚 Flex Savings</span><button class="close-btn" onclick="closeSheet('flexSavingsSheet')">✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:4px;">Save anytime, withdraw anytime. Earn 8% p.a. interest.</p>
+  <div class="fl">Amount to Save (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="fsAmt" placeholder="0.00"/></div>
+  <div class="chips">
+    <button class="chip" onclick="setVal('fsAmt',5000)">₦5k</button>
+    <button class="chip" onclick="setVal('fsAmt',10000)">₦10k</button>
+    <button class="chip" onclick="setVal('fsAmt',50000)">₦50k</button>
+    <button class="chip" onclick="setVal('fsAmt',100000)">₦100k</button>
+  </div>
+  <button class="sbtn green" onclick="doFlexSavings()">Save Now ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="fixedDepositSheet" onclick="bgClick(event,'fixedDepositSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🔒 Fixed Deposit</span><button class="close-btn" onclick="closeSheet('fixedDepositSheet')">✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:4px;">Lock your funds and earn up to 15% p.a. Cannot withdraw before maturity.</p>
+  <div class="fl">Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="fdAmt" placeholder="Min ₦50,000"/></div>
+  <div class="fl">Duration</div>
+  <div class="fw"><span class="fi">⏱️</span><select id="fdDuration"><option>30 Days (10% p.a.)</option><option>60 Days (12% p.a.)</option><option>90 Days (13% p.a.)</option><option>180 Days (14% p.a.)</option><option>365 Days (15% p.a.)</option></select></div>
+  <button class="sbtn yellow" onclick="doFixedDeposit()">Lock Funds ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="kidsAccountSheet" onclick="bgClick(event,'kidsAccountSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">👶 Kids Account</span><button class="close-btn" onclick="closeSheet('kidsAccountSheet')">✕</button></div>
+  <div class="fl">Child's Name</div>
+  <div class="fw"><span class="fi">👶</span><input type="text" id="kidsName" placeholder="Child's full name"/></div>
+  <div class="fl">Date of Birth</div>
+  <div class="fw"><span class="fi">📅</span><input type="date" id="kidsDob"/></div>
+  <div class="fl">Initial Deposit (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="kidsAmt" placeholder="0.00"/></div>
+  <button class="sbtn orange" onclick="openKidsAccount()">Open Account ✓</button>
+</div>
+</div>
+
+<!-- LOAN SHEETS -->
+<div class="overlay" id="quickLoanSheet" onclick="bgClick(event,'quickLoanSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">⚡ Quick Loan</span><button class="close-btn" onclick="closeSheet('quickLoanSheet')">✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:4px;">Instant disbursement · 4% monthly interest · Repay in 1-3 months</p>
+  <div class="fl">Loan Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="qlAmt" placeholder="₦5,000 – ₦200,000"/></div>
+  <div class="chips">
+    <button class="chip" onclick="setVal('qlAmt',10000)">₦10k</button>
+    <button class="chip" onclick="setVal('qlAmt',50000)">₦50k</button>
+    <button class="chip" onclick="setVal('qlAmt',100000)">₦100k</button>
+    <button class="chip" onclick="setVal('qlAmt',200000)">₦200k</button>
+  </div>
+  <div class="fl">Repayment Period</div>
+  <div class="fw"><span class="fi">📅</span><select id="qlPeriod"><option>1 Month</option><option>2 Months</option><option>3 Months</option></select></div>
+  <div class="hint">⚠️ 4% monthly interest. Ensure you can repay on time to avoid penalties.</div>
+  <button class="sbtn orange" onclick="applyLoan('qlAmt','Quick Loan','qlPeriod')">Apply for Loan ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="salaryLoanSheet" onclick="bgClick(event,'salaryLoanSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">💼 Salary Advance</span><button class="close-btn" onclick="closeSheet('salaryLoanSheet')">✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:4px;">Up to 3× monthly salary · 2.5% monthly interest · Auto repayment on salary day</p>
+  <div class="fl">Monthly Salary (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="slSalary" placeholder="Your monthly salary"/></div>
+  <div class="fl">Loan Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="slAmt" placeholder="Max 3× salary"/></div>
+  <button class="sbtn orange" onclick="applyLoan('slAmt','Salary Advance','')">Apply Now ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="businessLoanSheet" onclick="bgClick(event,'businessLoanSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🏢 Business Loan</span><button class="close-btn" onclick="closeSheet('businessLoanSheet')">✕</button></div>
+  <div class="fl">Business Name</div>
+  <div class="fw"><span class="fi">🏢</span><input type="text" id="bizName" placeholder="Your business name"/></div>
+  <div class="fl">Loan Amount (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="bizAmt" placeholder="₦100,000 – ₦5,000,000"/></div>
+  <div class="fl">Repayment Period</div>
+  <div class="fw"><span class="fi">📅</span><select id="bizPeriod"><option>3 Months</option><option>6 Months</option><option>12 Months</option></select></div>
+  <button class="sbtn orange" onclick="applyLoan('bizAmt','Business Loan','bizPeriod')">Apply for Loan ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="overdraftSheet" onclick="bgClick(event,'overdraftSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🔄 Overdraft Facility</span><button class="close-btn" onclick="closeSheet('overdraftSheet')">✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:4px;">Auto-credit up to ₦100,000 when your balance is low. 1.5% monthly interest.</p>
+  <div class="fl">Overdraft Limit (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><select id="odLimit" style="padding:14px 0;"><option value="20000">₦20,000</option><option value="50000">₦50,000</option><option value="100000">₦100,000</option></select></div>
+  <div class="hint">⚠️ You will be charged 1.5% monthly on any amount used.</div>
+  <button class="sbtn blue" onclick="activateOverdraft()">Activate Overdraft ✓</button>
+</div>
+</div>
+
+<!-- CARD SHEETS -->
+<div class="overlay" id="freezeSheet" onclick="bgClick(event,'freezeSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">❄️ Card Status</span><button class="close-btn" onclick="closeSheet('freezeSheet')">✕</button></div>
+  <div style="text-align:center;padding:20px 0;">
+    <div id="freezeIcon" style="font-size:56px;margin-bottom:14px;">❄️</div>
+    <div id="freezeTitle" style="font-weight:700;font-size:16px;margin-bottom:8px;">Card is Active</div>
+    <div style="color:var(--muted);font-size:13px;line-height:1.6;">Freezing your card blocks all transactions instantly. Unfreeze anytime.</div>
+  </div>
+  <button id="freezeBtn" class="sbtn blue" onclick="toggleFreeze()">❄️ Freeze Card</button>
+</div>
+</div>
+
+<div class="overlay" id="cardLimitSheet" onclick="bgClick(event,'cardLimitSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">💳 Spending Limits</span><button class="close-btn" onclick="closeSheet('cardLimitSheet')">✕</button></div>
+  <div class="fl">Daily Limit (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="dailyLimit" placeholder="e.g. 200,000"/></div>
+  <div class="fl">Monthly Limit (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="monthlyLimit" placeholder="e.g. 500,000"/></div>
+  <button class="sbtn purple" onclick="saveLimit()">Save Limits ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="newCardSheet" onclick="bgClick(event,'newCardSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">➕ Request New Card</span><button class="close-btn" onclick="closeSheet('newCardSheet')">✕</button></div>
+  <div class="fl">Card Type</div>
+  <div class="fw"><span class="fi">💳</span><select id="newCardType"><option>Virtual Card (Instant)</option><option>Physical Card (3-5 days)</option></select></div>
+  <div class="fl">Currency</div>
+  <div class="fw"><span class="fi">💱</span><select id="newCardCurrency"><option>NGN – Nigerian Naira</option><option>USD – US Dollar</option><option>GBP – British Pound</option></select></div>
+  <div class="hint">⚠️ A card creation fee of ₦1,000 will be deducted from your balance.</div>
+  <button class="sbtn purple" onclick="requestCard()">Request Card ✓</button>
+</div>
+</div>
+
+<!-- SETTINGS SHEETS -->
+<div class="overlay" id="nameSheet" onclick="bgClick(event,'nameSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">👤 Edit Name</span><button class="close-btn" onclick="closeSheet('nameSheet')">✕</button></div>
+  <div class="fl">Full Name</div>
+  <div class="fw"><span class="fi">👤</span><input type="text" id="inputName" placeholder="Your full name" maxlength="50"/></div>
+  <button class="sbtn purple" onclick="saveName()">Save ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="bankSheet" onclick="bgClick(event,'bankSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🏛️ Bank Name</span><button class="close-btn" onclick="closeSheet('bankSheet')">✕</button></div>
+  <div class="fl">Bank Name</div>
+  <div class="fw"><span class="fi">🏛️</span><input type="text" id="inputBank" placeholder="e.g. QuickPay Bank" maxlength="40"/></div>
+  <button class="sbtn yellow" onclick="saveBankName()">Save ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="accountSheet" onclick="bgClick(event,'accountSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🏦 Account Number</span><button class="close-btn" onclick="closeSheet('accountSheet')">✕</button></div>
+  <div class="fl">10-Digit Account Number</div>
+  <div class="fw"><span class="fi">🏦</span><input type="tel" id="inputAccount" placeholder="0123456789" maxlength="10" inputmode="numeric"/></div>
+  <div class="hint">⚠️ Verify this is correct before saving.</div>
+  <button class="sbtn yellow" onclick="saveAccount()">Save ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="balanceSheet" onclick="bgClick(event,'balanceSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">💰 Edit Balance</span><button class="close-btn" onclick="closeSheet('balanceSheet')">✕</button></div>
+  <div class="fl">New Balance (₦)</div>
+  <div class="fw"><span class="fi" style="font-weight:900;font-size:19px;">₦</span><input type="number" id="inputBalance" placeholder="0.00" min="0"/></div>
+  <div class="chips">
+    <button class="chip" onclick="setVal('inputBalance',10000)">₦10k</button>
+    <button class="chip" onclick="setVal('inputBalance',50000)">₦50k</button>
+    <button class="chip" onclick="setVal('inputBalance',100000)">₦100k</button>
+    <button class="chip" onclick="setVal('inputBalance',500000)">₦500k</button>
+  </div>
+  <button class="sbtn purple" onclick="saveBalance()">Update ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="pinSheet" onclick="bgClick(event,'pinSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🔒 Change PIN</span><button class="close-btn" onclick="closeSheet('pinSheet')">✕</button></div>
+  <div class="fl">Current PIN</div>
+  <div class="fw"><span class="fi">🔑</span><input type="password" id="oldPin" placeholder="Current 4-digit PIN" maxlength="4" inputmode="numeric"/></div>
+  <div class="fl">New PIN</div>
+  <div class="fw"><span class="fi">🔒</span><input type="password" id="newPin" placeholder="New 4-digit PIN" maxlength="4" inputmode="numeric"/></div>
+  <div class="fl">Confirm New PIN</div>
+  <div class="fw"><span class="fi">🔒</span><input type="password" id="confirmPin" placeholder="Repeat new PIN" maxlength="4" inputmode="numeric"/></div>
+  <button class="sbtn purple" onclick="changePin()">Update PIN ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="changePasswordSheet" onclick="bgClick(event,'changePasswordSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🔑 Change Password</span><button class="close-btn" onclick="closeSheet('changePasswordSheet')">✕</button></div>
+  <div class="fl">Current Password</div>
+  <div class="fw"><span class="fi">🔑</span><input type="password" id="oldPwd" placeholder="Current password"/></div>
+  <div class="fl">New Password</div>
+  <div class="fw"><span class="fi">🔒</span><input type="password" id="newPwd" placeholder="New password (min 8 chars)"/></div>
+  <div class="fl">Confirm New Password</div>
+  <div class="fw"><span class="fi">🔒</span><input type="password" id="confirmPwd" placeholder="Repeat new password"/></div>
+  <button class="sbtn purple" onclick="changePassword()">Update Password ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="bvnSheet" onclick="bgClick(event,'bvnSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🪪 BVN Verification</span><button class="close-btn" onclick="closeSheet('bvnSheet')">✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:4px;">Verify your BVN to unlock higher transaction limits and full account features.</p>
+  <div class="fl">Bank Verification Number (BVN)</div>
+  <div class="fw"><span class="fi">🪪</span><input type="tel" id="bvnInput" placeholder="11-digit BVN" maxlength="11" inputmode="numeric"/></div>
+  <div class="hint">🔐 Your BVN is securely encrypted. We never share it.</div>
+  <button class="sbtn green" onclick="verifyBVN()">Verify BVN ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="limitsSheet" onclick="bgClick(event,'limitsSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">📊 Transaction Limits</span><button class="close-btn" onclick="closeSheet('limitsSheet')">✕</button></div>
+  <div style="background:var(--card2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px;">
+    <div class="rr"><span class="rl">Single Transfer Limit</span><span class="rv" style="color:var(--green);">₦1,000,000</span></div>
+    <div class="rr"><span class="rl">Daily Transfer Limit</span><span class="rv" style="color:var(--green);">₦5,000,000</span></div>
+    <div class="rr"><span class="rl">Card Daily Limit</span><span class="rv" style="color:var(--green);">₦500,000</span></div>
+    <div class="rr" style="border-bottom:none;"><span class="rl">ATM Withdrawal Limit</span><span class="rv" style="color:var(--green);">₦100,000/day</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:12px;">To increase your limits, complete BVN verification and upgrade to Premium tier.</p>
+  <button class="sbtn purple" onclick="closeSheet('limitsSheet');showToast('Limits unchanged','info')">Close</button>
+</div>
+</div>
+
+<div class="overlay" id="notifSettingsSheet" onclick="bgClick(event,'notifSettingsSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🔔 Notifications</span><button class="close-btn" onclick="closeSheet('notifSettingsSheet')">✕</button></div>
+  <div id="notifToggles"></div>
+  <button class="sbtn purple" onclick="saveNotifSettings()">Save Settings ✓</button>
+</div>
+</div>
+
+<div class="overlay" id="supportSheet" onclick="bgClick(event,'supportSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">💬 Help &amp; Support</span><button class="close-btn" onclick="closeSheet('supportSheet')">✕</button></div>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div class="sr" style="background:var(--card2);border-radius:14px;" onclick="showToast('Opening live chat…','info');closeSheet('supportSheet');"><div class="sr-ic" style="background:rgba(108,99,255,.15);">💬</div><div class="sr-text"><div class="sr-title">Live Chat</div><div class="sr-sub">Available 24/7</div></div><span class="sr-arrow">›</span></div>
+    <div class="sr" style="background:var(--card2);border-radius:14px;" onclick="showToast('Call: 0800-QUICKPAY (Free)','info');closeSheet('supportSheet');"><div class="sr-ic" style="background:rgba(6,214,160,.15);">📞</div><div class="sr-text"><div class="sr-title">Call Us Free</div><div class="sr-sub">0800-QUICKPAY</div></div><span class="sr-arrow">›</span></div>
+    <div class="sr" style="background:var(--card2);border-radius:14px;" onclick="showToast('Email: support@quickpay.ng','info');closeSheet('supportSheet');"><div class="sr-ic" style="background:rgba(255,107,107,.15);">✉️</div><div class="sr-text"><div class="sr-title">Email Support</div><div class="sr-sub">support@quickpay.ng</div></div><span class="sr-arrow">›</span></div>
+    <div class="sr" style="background:var(--card2);border-radius:14px;" onclick="showToast('Opening FAQs…','info');closeSheet('supportSheet');"><div class="sr-ic" style="background:rgba(255,217,61,.15);">❓</div><div class="sr-text"><div class="sr-title">FAQs</div><div class="sr-sub">Common questions</div></div><span class="sr-arrow">›</span></div>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="aboutSheet" onclick="bgClick(event,'aboutSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">ℹ️ About QuickPay</span><button class="close-btn" onclick="closeSheet('aboutSheet')">✕</button></div>
+  <div style="text-align:center;padding:16px 0 20px;">
+    <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--purple),var(--green));display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px;">🏦</div>
+    <div style="font-weight:800;font-size:18px;margin-bottom:4px;">QuickPay Bank</div>
+    <div style="color:var(--muted);font-size:12px;">Version 2.1.0</div>
+  </div>
+  <div style="background:var(--card2);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+    <div class="rr"><span class="rl">Licensed by</span><span class="rv">Central Bank of Nigeria</span></div>
+    <div class="rr"><span class="rl">Insured by</span><span class="rv">NDIC (₦500k guarantee)</span></div>
+    <div class="rr"><span class="rl">Encryption</span><span class="rv">256-bit SSL/TLS</span></div>
+    <div class="rr" style="border-bottom:none;"><span class="rl">© 2025</span><span class="rv">QuickPay Financial Ltd.</span></div>
+  </div>
+  <button class="sbtn purple" style="margin-top:16px;" onclick="closeSheet('aboutSheet')">Close</button>
+</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="overlay" id="notifSheet" onclick="bgClick(event,'notifSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🔔 Notifications</span><button class="close-btn" onclick="closeSheet('notifSheet')">✕</button></div>
+  <div id="notifList" style="display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+</div>
+
+<!-- PIN CONFIRM -->
+<div class="overlay" id="pinConfirmSheet">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🔐 Confirm Transfer</span><button class="close-btn" onclick="cancelPin()">✕</button></div>
+  <div style="background:var(--card2);border:1px solid rgba(108,99,255,.25);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+    <div id="pinRecipientAvatar" style="width:44px;height:44px;border-radius:50%;background:rgba(108,99,255,.25);color:var(--purple);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0;"></div>
+    <div style="flex:1;"><div id="pinRecipientName" style="font-weight:700;font-size:14px;"></div><div id="pinRecipientBank" style="color:var(--muted);font-size:12px;margin-top:2px;"></div></div>
+    <div id="pinRecipientAmt" style="font-weight:800;font-size:16px;color:var(--red);"></div>
+  </div>
+  <p style="color:var(--muted);font-size:12px;text-align:center;margin-bottom:4px;">Enter your 4-digit transaction PIN to confirm</p>
+  <div style="display:flex;justify-content:center;gap:18px;margin:20px 0 16px;">
+    <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="numpad">
+    <button class="np-btn" onclick="pinInput('1')">1</button><button class="np-btn" onclick="pinInput('2')">2</button><button class="np-btn" onclick="pinInput('3')">3</button>
+    <button class="np-btn" onclick="pinInput('4')">4</button><button class="np-btn" onclick="pinInput('5')">5</button><button class="np-btn" onclick="pinInput('6')">6</button>
+    <button class="np-btn" onclick="pinInput('7')">7</button><button class="np-btn" onclick="pinInput('8')">8</button><button class="np-btn" onclick="pinInput('9')">9</button>
+    <button class="np-btn np-clear" onclick="pinBackspace()">⌫</button><button class="np-btn" onclick="pinInput('0')">0</button><button class="np-btn np-ok" onclick="pinSubmit()">✓</button>
+  </div>
+  <div id="pinError" style="color:var(--red);text-align:center;font-size:13px;font-weight:600;margin-top:12px;display:none;">❌ Incorrect PIN. Try again.</div>
+</div>
+</div>
+
+<!-- SUCCESS / RECEIPT -->
+<div class="overlay" id="successSheet">
+<div class="sheet">
+  <div class="suc-hero">
+    <div class="suc-icon pop" id="sucIcon">✅</div>
+    <div class="suc-title" id="sucTitle">Transaction Successful!</div>
+    <div class="suc-sub" id="sucSub">Your transaction was completed.</div>
+  </div>
+  <div id="receiptWrap" class="opay-receipt" style="display:none;">
+    <div class="opr-amtblock">
+      <div class="opr-amt-lbl">Amount</div>
+      <div class="opr-amount" id="sucAmount">₦0.00</div>
+      <div class="opr-to" id="sucTo"></div>
+    </div>
+    <div class="opr-divider"><span class="opr-notch l"></span><span class="opr-notch r"></span></div>
+    <div id="receiptRows" class="opr-rows"></div>
+    <div id="tokenBox" style="display:none;margin:2px 18px 14px;background:#fff9e6;border:1.5px dashed #e6b800;border-radius:14px;padding:12px 14px;text-align:center;">
+      <div style="color:#8b8b9a;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;">Insert this token into your meter</div>
+      <div id="tokenBoxValue" style="font-family:monospace;font-size:17px;font-weight:800;color:#12131a;letter-spacing:.5px;word-break:break-all;"></div>
+      <button onclick="copyToken()" style="margin-top:9px;background:linear-gradient(135deg,#6c63ff,#4b41d6);border:none;border-radius:10px;padding:7px 14px;color:#fff;font-weight:700;font-size:11.5px;cursor:pointer;font-family:'Sora',sans-serif;">📋 Copy Token</button>
+    </div>
+    <div class="opr-footer">
+      <div class="opr-logo">⚡ QuickPay</div>
+      <div class="opr-foot-txt">Powered by QuickPay Bank · Thank you</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:18px;">
+    <button onclick="closeSheet('successSheet')" style="flex:1;background:linear-gradient(135deg,var(--green),#00b386);border:none;border-radius:16px;padding:15px;color:#002b20;font-weight:800;font-size:15px;cursor:pointer;font-family:'Sora',sans-serif;">Done ✓</button>
+    <button id="shareReceiptBtn" onclick="shareReceipt()" style="display:none;width:50px;flex:none;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:16px;color:#fff;font-size:18px;cursor:pointer;">📤</button>
+  </div>
+</div>
+</div>
+
+<!-- TRANSACTION DETAIL -->
+<div class="overlay" id="txDetailSheet" onclick="bgClick(event,'txDetailSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title" id="txd_title">Transaction Details</span><button class="close-btn" onclick="closeSheet('txDetailSheet')">✕</button></div>
+  <div style="text-align:center;padding:8px 0 18px;">
+    <div id="txd_icon" style="font-size:48px;margin-bottom:10px;"></div>
+    <div id="txd_amount" style="font-size:28px;font-weight:800;letter-spacing:-1px;"></div>
+    <div id="txd_status" style="margin-top:8px;display:inline-block;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px;"></div>
+  </div>
+  <div style="background:var(--card2);border:1px solid var(--border);border-radius:18px;overflow:hidden;" id="txd_rows"></div>
+  <button onclick="closeSheet('txDetailSheet')" style="width:100%;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;color:var(--muted);font-weight:700;font-size:14px;cursor:pointer;font-family:'Sora',sans-serif;margin-top:14px;">Close</button>
+</div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
+<div class="overlay" id="logoutSheet" onclick="bgClick(event,'logoutSheet')">
+<div class="sheet">
+  <div class="sheet-header"><span class="sheet-title">🚪 Log Out</span><button class="close-btn" onclick="closeSheet('logoutSheet')">✕</button></div>
+  <div style="text-align:center;padding:16px 0 20px;">
+    <div style="font-size:48px;margin-bottom:12px;">🚪</div>
+    <div style="font-weight:700;font-size:16px;margin-bottom:6px;">Are you sure?</div>
+    <div style="color:var(--muted);font-size:13px;">You'll need to log in again to access your account.</div>
+  </div>
+  <button class="sbtn red" onclick="doLogout()">Yes, Log Out</button>
+  <button onclick="closeSheet('logoutSheet')" style="width:100%;background:none;border:1px solid var(--border);border-radius:16px;padding:14px;color:var(--muted);font-weight:700;font-size:14px;cursor:pointer;font-family:'Sora',sans-serif;margin-top:10px;">Cancel</button>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+var state = {
+  name:'Bwala Haruna Nziyambury', bankName:'QuickPay Bank',
+  balance:125450.00, savings:0, accountNumber:'8012345678',
+  balVisible:true, pin:'0255', password:'password',
+  cardFrozen:false, bvnVerified:false,
+  notifSettings:{transactions:true,promos:true,security:true,updates:false},
+  transactions:[
+    {type:'credit',desc:'Salary Credit',cat:'income',amount:250000,date:'May 10, 2025 · 9:01 AM',ref:'QP8X4KF2M'},
+    {type:'debit',desc:'Transfer to Amaka Obi',cat:'transfer',amount:20000,date:'May 9, 2025 · 3:22 PM',to:'Amaka Obi',bank:'GTBank',note:'Rent share',ref:'QP7Y3JD1L'},
+    {type:'debit',desc:'DSTV Subscription',cat:'bills',amount:7900,date:'May 8, 2025 · 6:05 PM',acct:'IUC123456',ref:'QP6Z2IE0K'},
+    {type:'credit',desc:'Transfer from Chuka E.',cat:'transfer',amount:15000,date:'May 7, 2025 · 2:14 PM',ref:'QP5A1HD9J'},
+    {type:'debit',desc:'Airtime – MTN 08012345678',cat:'airtime',amount:500,date:'May 7, 2025 · 11:30 AM',phone:'08012345678',network:'MTN',ref:'QP4B0GC8I'},
+    {type:'debit',desc:'IKEDC Electricity Payment',cat:'bills',amount:5000,date:'May 6, 2025 · 8:15 AM',acct:'54321987',metre:'Home',disco:'IKEDC',meterType:'prepaid',token:'4821-9034-7712-5560-3389',ref:'QP3C9FB7H'},
+  ],
+  notifications:[
+    {icon:'💰',title:'Salary Received',body:'₦250,000 credited to your account.',time:'May 10'},
+    {icon:'🔔',title:'Security Alert',body:'Successful login from new device.',time:'Yesterday'},
+    {icon:'📱',title:'Airtime Purchased',body:'₦500 airtime sent to 08012345678.',time:'Today'},
+  ]
+};
+
+var selNet='mtn', selDataNet='mtn', selBill='electricity', selDataPlan=null, selContact=null, selBankName='';
+var currentPeriod='week', currentFilter='all';
+var _pendingTx=null, _pinBuffer='', _pinAttempts=0, _pinAction='transfer';
+
+// ══════════════════════════════════════════
+//  BANKS & CONTACTS
+// ══════════════════════════════════════════
+var BANKS=[
+  {name:'QuickPay Bank',abbr:'QP',color:'#6c63ff',bg:'rgba(108,99,255,.25)'},
+  {name:'Access Bank',abbr:'AC',color:'#ff6b6b',bg:'rgba(255,107,107,.25)'},
+  {name:'GTBank',abbr:'GT',color:'#f97316',bg:'rgba(249,115,22,.25)'},
+  {name:'First Bank',abbr:'FB',color:'#06d6a0',bg:'rgba(6,214,160,.25)'},
+  {name:'Zenith Bank',abbr:'ZB',color:'#38bdf8',bg:'rgba(56,189,248,.25)'},
+  {name:'UBA',abbr:'UB',color:'#ef4444',bg:'rgba(239,68,68,.25)'},
+  {name:'Kuda Bank',abbr:'KD',color:'#a78bfa',bg:'rgba(167,139,250,.25)'},
+  {name:'Opay',abbr:'OP',color:'#4ade80',bg:'rgba(74,222,128,.25)'},
+  {name:'Palmpay',abbr:'PP',color:'#34d399',bg:'rgba(52,211,153,.25)'},
+  {name:'Sterling Bank',abbr:'ST',color:'#fbbf24',bg:'rgba(251,191,36,.25)'},
+  {name:'FCMB',abbr:'FC',color:'#fb923c',bg:'rgba(251,146,60,.25)'},
+  {name:'Ecobank',abbr:'EC',color:'#60a5fa',bg:'rgba(96,165,250,.25)'},
+  {name:'Union Bank',abbr:'UN',color:'#c084fc',bg:'rgba(192,132,252,.25)'},
+  {name:'Wema Bank',abbr:'WM',color:'#f472b6',bg:'rgba(244,114,182,.25)'},
+  {name:'Fidelity Bank',abbr:'FD',color:'#34d399',bg:'rgba(52,211,153,.25)'},
+  {name:'Stanbic IBTC',abbr:'SB',color:'#38bdf8',bg:'rgba(56,189,248,.25)'},
+  {name:'Moniepoint',abbr:'MP',color:'#06d6a0',bg:'rgba(6,214,160,.25)'},
+  {name:'Carbon',abbr:'CB',color:'#a3e635',bg:'rgba(163,230,53,.25)'},
+];
+
+var CONTACTS=[
+  {name:'Chuka Emeka',acct:'3012345678',bank:'Zenith Bank',color:'#6c63ff'},
+  {name:'Amaka Obi',acct:'2098765432',bank:'GTBank',color:'#f97316'},
+  {name:'Fatima Bello',acct:'0112233445',bank:'First Bank',color:'#06d6a0'},
+  {name:'Tunde Adeyemi',acct:'9087654321',bank:'Access Bank',color:'#ff6b6b'},
+  {name:'Ngozi Eze',acct:'8033221100',bank:'UBA',color:'#38bdf8'},
+  {name:'Musa Abubakar',acct:'7022334455',bank:'Kuda Bank',color:'#a78bfa'},
+  {name:'Halima Yusuf',acct:'6099887766',bank:'Sterling Bank',color:'#fbbf24'},
+  {name:'Segun Lawal',acct:'1066554433',bank:'Moniepoint',color:'#fb923c'},
+];
+
+var DATA_PLANS={
+  mtn:[{label:'500MB',price:200,days:'1 day'},{label:'1GB',price:350,days:'1 day'},{label:'2GB',price:600,days:'2 days'},{label:'5GB',price:1500,days:'30 days'},{label:'10GB',price:2500,days:'30 days'},{label:'20GB',price:4000,days:'30 days'}],
+  airtel:[{label:'1GB',price:300,days:'1 day'},{label:'2GB',price:500,days:'2 days'},{label:'5GB',price:1500,days:'30 days'},{label:'10GB',price:2500,days:'30 days'},{label:'15GB',price:3500,days:'30 days'}],
+  glo:[{label:'1.35GB',price:500,days:'14 days'},{label:'2.5GB',price:1000,days:'30 days'},{label:'5GB',price:1500,days:'30 days'},{label:'10GB',price:2500,days:'30 days'}],
+  '9mobile':[{label:'1GB',price:1000,days:'30 days'},{label:'2.5GB',price:2000,days:'30 days'},{label:'5GB',price:3000,days:'30 days'}]
+};
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function fmt(n){return '₦'+Number(n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtShort(n){if(n>=1000000)return '₦'+(n/1000000).toFixed(1)+'M';if(n>=1000)return '₦'+(n/1000).toFixed(0)+'k';return '₦'+n;}
+function ini(n){var p=n.trim().split(' ');return p.length>=2?(p[0][0]+p[1][0]).toUpperCase():n.slice(0,2).toUpperCase();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function setVal(id,v){document.getElementById(id).value=v;}
+function now(){var d=new Date();var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var h=d.getHours();var mi=d.getMinutes()<10?'0'+d.getMinutes():d.getMinutes();return m[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()+' · '+(h%12||12)+':'+mi+' '+(h>=12?'PM':'AM');}
+function genRef(){
+  // OPay style: 28-digit numeric string based on timestamp + random digits
+  var ts=Date.now().toString();
+  var rand='';
+  for(var i=0;i<18;i++)rand+=Math.floor(Math.random()*10);
+  return ts+rand;
+}
+function genToken(){
+  // Standard STS prepaid electricity token: 20 digits, grouped 4-4-4-4-4
+  var digits='';
+  for(var i=0;i<20;i++)digits+=Math.floor(Math.random()*10);
+  return digits.match(/.{1,4}/g).join('-');
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+var _tt;
+function showToast(msg,type){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast'+(type?' '+type:'')+' show';
+  clearTimeout(_tt); _tt=setTimeout(function(){el.className='toast'+(type?' '+type:'');},2800);
+}
+
+// ══════════════════════════════════════════
+//  SCREENS
+// ══════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.className='screen';});
+  document.getElementById(id).className='screen active';
+}
+
+// ══════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════
+function togglePass(){
+  var inp=document.getElementById('loginPass');
+  inp.type=inp.type==='password'?'text':'password';
+}
+function doLogin(){
+  var phone=document.getElementById('loginPhone').value.trim();
+  var pass=document.getElementById('loginPass').value;
+  if(!phone||!pass){showToast('Fill in all fields','error');return;}
+  if(pass!==state.password){showToast('Incorrect password','error');return;}
+  showScreen('screen-app');
+  render();
+  showToast('Welcome back, '+state.name.split(' ')[0]+'! 👋');
+}
+
+// ══════════════════════════════════════════
+//  SHEETS
+// ══════════════════════════════════════════
+function openSheet(id){
+  if(id==='transferSheet'){reset_tr();}
+  if(id==='airtimeSheet'){document.getElementById('atBal').textContent=fmt(state.balance);document.getElementById('atPhone').value='';document.getElementById('atAmt').value='';}
+  if(id==='dataSheet'){document.getElementById('dtBal').textContent=fmt(state.balance);document.getElementById('dtPhone').value='';selDataPlan=null;renderDataPlans('mtn');}
+  if(id==='billsSheet'){document.getElementById('blBal').textContent=fmt(state.balance);document.getElementById('blAcct').value='';document.getElementById('blAmt').value='';document.getElementById('blMetreName').value='';document.getElementById('metreNameWrap').style.display='none';}
+  if(id==='addFundsSheet'){document.getElementById('afBal').textContent=fmt(state.balance);document.getElementById('afAmt').value='';}
+  if(id==='nameSheet') document.getElementById('inputName').value=state.name;
+  if(id==='bankSheet') document.getElementById('inputBank').value=state.bankName;
+  if(id==='accountSheet') document.getElementById('inputAccount').value=state.accountNumber;
+  if(id==='balanceSheet') document.getElementById('inputBalance').value=state.balance;
+  if(id==='freezeSheet') updateFreezeUI();
+  if(id==='notifSheet') renderNotifs();
+  if(id==='notifSettingsSheet') renderNotifSettings();
+  document.getElementById(id).classList.add('open');
+}
+function reset_tr(){
+  selContact=null; selBankName='';
+  document.getElementById('trBal').textContent=fmt(state.balance);
+  document.getElementById('trTo').value=''; document.getElementById('trAmt').value=''; document.getElementById('trNote').value=''; document.getElementById('trRecipientName').value=''; document.getElementById('trAcctNum').value='';
+  document.getElementById('selectedContactDisplay').style.display='none';
+  document.getElementById('contactDropdown').style.display='none';
+  document.getElementById('selectedBankDisplay').style.display='none';
+  document.getElementById('bankSearchWrap').style.display='flex';
+  document.getElementById('bankSearch').value='';
+  renderBankGrid('');
+}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+function bgClick(e,id){if(e.target===document.getElementById(id))closeSheet(id);}
+
+// ══════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════
+function render(){
+  document.getElementById('displayName').textContent=state.name.split(' ').slice(0,2).join(' ');
+  document.getElementById('avatarEl').textContent=ini(state.name);
+  document.getElementById('displayAccNum').textContent=state.accountNumber;
+  document.getElementById('displayBankName').textContent=state.bankName;
+  document.getElementById('balDisplay').textContent=state.balVisible?fmt(state.balance):'₦ ••••••••';
+  document.getElementById('eyeBtn').textContent=state.balVisible?'👁️':'🙈';
+  document.getElementById('setAvatar').textContent=ini(state.name);
+  document.getElementById('setName').textContent=state.name;
+  document.getElementById('setBank').textContent=state.bankName;
+  document.getElementById('setAcc').textContent='Acc: '+state.accountNumber;
+  document.getElementById('setAccPreview').textContent=state.accountNumber;
+  document.getElementById('setBankPreview').textContent=state.bankName;
+  document.getElementById('setBalPreview').textContent=fmt(state.balance);
+  document.getElementById('cardHolder').textContent=state.name.split(' ').slice(0,2).join(' ');
+  document.getElementById('savBalDisplay').textContent=fmt(state.savings);
+  document.getElementById('savingsDisplay').textContent=fmt(state.savings);
+  document.getElementById('bvnStatus').textContent=state.bvnVerified?'✅ Verified':'⚠️ Not Verified';
+  var spent=0,recv=0;
+  state.transactions.forEach(function(t){t.type==='debit'?spent+=t.amount:recv+=t.amount;});
+  document.getElementById('totalSent').textContent=fmt(spent);
+  document.getElementById('totalReceived').textContent=fmt(recv);
+  document.getElementById('statSpent').textContent=fmt(spent);
+  document.getElementById('statReceived').textContent=fmt(recv);
+  var net=recv-spent;
+  document.getElementById('statNet').textContent=fmt(Math.abs(net));
+  document.getElementById('statNet').style.color=net>=0?'var(--green)':'var(--red)';
+  renderTx(currentFilter);
+  renderCardTx();
+  renderChart();
+  renderCategories();
+  renderSavingsGoal();
+}
+
+function renderTx(filter){
+  var el=document.getElementById('txList'); el.innerHTML='';
+  var list=filter&&filter!=='all'?state.transactions.filter(function(t){return t.cat===filter;}):state.transactions;
+  if(list.length===0){el.innerHTML='<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">No transactions found</div>';return;}
+  list.slice(0,10).forEach(function(tx,i){
+    var c=tx.type==='credit';
+    var catIcons={transfer:'↗️',airtime:'📱',data:'📶',bills:'💡',income:'💰',savings:'🏦',loan:'💼',other:'💳'};
+    var icon=catIcons[tx.cat]||(c?'📥':'📤');
+    var d=document.createElement('div'); d.className='tx-item'; d.style.animationDelay=(i*.04)+'s';
+    d.onclick=(function(t){return function(){openTxDetail(t);};})(tx);
+    d.innerHTML='<div class="tx-icon" style="background:'+(c?'rgba(6,214,160,.12)':'rgba(255,107,107,.12)')+';">'+icon+'</div>'+
+      '<div style="flex:1;min-width:0;"><div class="tx-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(tx.desc)+'</div><div class="tx-date">'+esc(tx.date)+'</div></div>'+
+      '<div class="tx-amount" style="color:'+(c?'var(--green)':'var(--red)')+';">'+(c?'+':'-')+fmt(tx.amount)+'</div>'+
+      '<span class="tx-chevron">›</span>';
+    el.appendChild(d);
+  });
+}
+function renderCardTx(){
+  var el=document.getElementById('cardTxList'); el.innerHTML='';
+  state.transactions.slice(0,5).forEach(function(tx,i){
+    var c=tx.type==='credit';
+    var d=document.createElement('div'); d.className='tx-item'; d.style.animationDelay=(i*.04)+'s';
+    d.onclick=(function(t){return function(){openTxDetail(t);};})(tx);
+    d.innerHTML='<div class="tx-icon" style="background:'+(c?'rgba(6,214,160,.12)':'rgba(255,107,107,.12)')+';">💳</div>'+
+      '<div style="flex:1;min-width:0;"><div class="tx-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(tx.desc)+'</div><div class="tx-date">'+esc(tx.date)+'</div></div>'+
+      '<div class="tx-amount" style="color:'+(c?'var(--green)':'var(--red)')+';">'+(c?'+':'-')+fmt(tx.amount)+'</div>'+
+      '<span class="tx-chevron">›</span>';
+    el.appendChild(d);
+  });
+}
+
+function filterTx(cat,btn){
+  currentFilter=cat;
+  document.querySelectorAll('.ft').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderTx(cat);
+}
+
+function renderSavingsGoal(){
+  var goal=state.savingsGoal||0;
+  var wrap=document.getElementById('savGoalWrap');
+  if(goal>0&&state.savings>0){
+    wrap.style.display='block';
+    var pct=Math.min(100,Math.round((state.savings/goal)*100));
+    document.getElementById('savGoalFill').style.width=pct+'%';
+    document.getElementById('savGoalPct').textContent=pct+'% saved';
+    document.getElementById('savGoalAmt').textContent=fmt(goal);
+  } else {wrap.style.display='none';}
+}
+
+function renderChart(){
+  var el=document.getElementById('barChart'); el.innerHTML='';
+  var labels={week:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],month:['Wk1','Wk2','Wk3','Wk4'],year:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+  var base={week:[8200,3400,15000,6700,21000,4500,9800],month:[28000,45000,31000,52000],year:[120000,98000,145000,87000,165000,110000,55000,90000,130000,80000,70000,0]};
+  var txSpend=state.transactions.filter(function(t){return t.type==='debit';}).reduce(function(a,t){return a+t.amount;},0);
+  var d=base[currentPeriod];
+  if(txSpend>0){d=d.map(function(v){return Math.round(v*(txSpend/100000));});}
+  var mx=Math.max.apply(null,d)||1;
+  var titles={week:'This Week',month:'This Month',year:'This Year'};
+  document.getElementById('chartTitle').textContent='Spending – '+titles[currentPeriod];
+  d.forEach(function(v,i){
+    var pct=Math.round((v/mx)*85)+5;
+    var wrap=document.createElement('div'); wrap.className='bar-wrap';
+    wrap.innerHTML='<div class="bar" style="height:'+pct+'px;background:linear-gradient(180deg,var(--purple),rgba(108,99,255,.25));"></div><span class="bar-lbl">'+labels[currentPeriod][i]+'</span>';
+    el.appendChild(wrap);
+  });
+}
+
+function renderCategories(){
+  var cats={transfer:0,airtime:0,data:0,bills:0};
+  var icons={transfer:'↗️',airtime:'📱',data:'📶',bills:'💡'};
+  var colors={transfer:'var(--purple)',airtime:'var(--red)',data:'var(--blue)',bills:'var(--yellow)'};
+  state.transactions.forEach(function(t){if(t.type==='debit'&&cats.hasOwnProperty(t.cat))cats[t.cat]+=t.amount;});
+  var total=Object.values(cats).reduce(function(a,b){return a+b;},0)||1;
+  var el=document.getElementById('catList'); el.innerHTML='';
+  Object.keys(cats).forEach(function(k){
+    if(!cats[k])return;
+    var pct=Math.round((cats[k]/total)*100);
+    var d=document.createElement('div'); d.className='cat-item';
+    d.innerHTML='<div class="cat-ic" style="background:rgba(255,255,255,.05);">'+icons[k]+'</div>'+
+      '<div class="cat-bw"><div class="cat-nm">'+k.charAt(0).toUpperCase()+k.slice(1)+'</div><div class="cat-bg"><div class="cat-fill" style="width:'+pct+'%;background:'+colors[k]+';"></div></div></div>'+
+      '<div class="cat-amt" style="color:'+colors[k]+';">'+fmtShort(cats[k])+'</div>';
+    el.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════
+//  BANK GRID
+// ══════════════════════════════════════════
+function renderBankGrid(q){
+  var grid=document.getElementById('bankGrid');
+  var filtered=q?BANKS.filter(function(b){return b.name.toLowerCase().indexOf(q.toLowerCase())!==-1;}):BANKS;
+  grid.innerHTML=''; grid.style.display=filtered.length?'grid':'none';
+  filtered.forEach(function(b){
+    var t=document.createElement('button'); t.className='bank-tile'+(selBankName===b.name?' selected':'');
+    t.onclick=function(){selectBank(b);};
+    t.innerHTML='<div class="bt-logo" style="background:'+b.bg+';color:'+b.color+';">'+b.abbr+'</div><div class="bt-name">'+b.name+'</div>';
+    grid.appendChild(t);
+  });
+}
+function filterBanks(){renderBankGrid(document.getElementById('bankSearch').value);}
+function selectBank(b){
+  selBankName=b.name;
+  document.getElementById('selectedBankDisplay').style.display='flex';
+  var logo=document.getElementById('selBankLogo');
+  logo.style.cssText='width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;background:'+b.bg+';color:'+b.color+';';
+  logo.textContent=b.abbr;
+  document.getElementById('selBankName').textContent=b.name;
+  document.getElementById('bankGrid').style.display='none';
+  document.getElementById('bankSearchWrap').style.display='none';
+}
+function clearBankSelection(){
+  selBankName='';
+  document.getElementById('selectedBankDisplay').style.display='none';
+  document.getElementById('bankSearchWrap').style.display='flex';
+  document.getElementById('bankSearch').value='';
+  renderBankGrid('');
+}
+
+// ══════════════════════════════════════════
+//  CONTACTS
+// ══════════════════════════════════════════
+function filterContacts(){
+  var q=document.getElementById('trTo').value.trim().toLowerCase();
+  selContact=null; document.getElementById('selectedContactDisplay').style.display='none';
+  if(!q){document.getElementById('contactDropdown').style.display='none';return;}
+  var list=CONTACTS.filter(function(c){return c.name.toLowerCase().indexOf(q)!==-1||c.acct.indexOf(q)!==-1;});
+  var dd=document.getElementById('contactDropdown'); dd.innerHTML='';
+  if(!list.length){dd.style.display='none';return;}
+  list.forEach(function(c){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--border);';
+    row.onmouseover=function(){this.style.background='rgba(108,99,255,.08)';};
+    row.onmouseout=function(){this.style.background='';};
+    row.onclick=function(){selectContact(c);};
+    row.innerHTML='<div style="width:38px;height:38px;border-radius:50%;background:'+c.color+'22;color:'+c.color+';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;">'+ini(c.name)+'</div>'+
+      '<div style="flex:1;"><div style="font-weight:700;font-size:13px;">'+esc(c.name)+'</div><div style="color:var(--muted);font-size:11px;">'+esc(c.acct)+' · '+esc(c.bank)+'</div></div>'+
+      '<div style="color:var(--muted);font-size:14px;">›</div>';
+    dd.appendChild(row);
+  });
+  dd.style.display='block';
+}
+function selectContact(c){
+  selContact=c;
+  var d=document.getElementById('selectedContactDisplay'); d.style.display='flex';
+  var av=document.getElementById('selContactAvatar');
+  av.style.cssText='width:36px;height:36px;border-radius:50%;background:'+c.color+'22;color:'+c.color+';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;';
+  av.textContent=ini(c.name);
+  document.getElementById('selContactName').textContent=c.name;
+  document.getElementById('selContactAcct').textContent=c.acct+' · '+c.bank;
+  document.getElementById('trTo').value=c.name;
+  document.getElementById('trRecipientName').value=c.name;
+  document.getElementById('trAcctNum').value=c.acct;
+  document.getElementById('contactDropdown').style.display='none';
+  var matched=BANKS.filter(function(b){return b.name===c.bank;})[0];
+  if(matched)selectBank(matched);
+}
+function clearContact(){
+  selContact=null;
+  document.getElementById('selectedContactDisplay').style.display='none';
+  document.getElementById('trTo').value='';
+  document.getElementById('trRecipientName').value='';
+  document.getElementById('trAcctNum').value='';
+  clearBankSelection();
+}
+
+// ══════════════════════════════════════════
+//  TOGGLE BALANCE
+// ══════════════════════════════════════════
+function toggleBal(){state.balVisible=!state.balVisible;render();}
+
+// ══════════════════════════════════════════
+//  TRANSFER
+// ══════════════════════════════════════════
+function doTransfer(){
+  var to=selContact?selContact.name:document.getElementById('trTo').value.trim();
+  var bank=selContact?selContact.bank:selBankName;
+  var recpName=document.getElementById('trRecipientName').value.trim()||to;
+  var acctNum=document.getElementById('trAcctNum').value.replace(/\D/g,'');
+  var amt=parseFloat(document.getElementById('trAmt').value);
+  var note=document.getElementById('trNote').value.trim()||'Transfer';
+  if(!to){showToast('Enter or search a recipient','error');return;}
+  if(!acctNum||acctNum.length!==10){showToast('Enter a valid 10-digit account number','error');return;}
+  if(!recpName){showToast('Enter recipient name','error');return;}
+  if(!bank){showToast('Select receiver\'s bank','error');return;}
+  if(isNaN(amt)||amt<=0){showToast('Enter a valid amount','error');return;}
+  if(amt>state.balance){showToast('Insufficient balance!','error');return;}
+  _pendingTx={type:'transfer',to:recpName,bank:bank,amt:amt,note:note,acctNum:acctNum};
+  _pinAction='transfer';
+  document.getElementById('pinRecipientAvatar').textContent=ini(recpName);
+  document.getElementById('pinRecipientName').textContent=recpName;
+  document.getElementById('pinRecipientBank').textContent=bank;
+  document.getElementById('pinRecipientAmt').textContent=fmt(amt);
+  _pinBuffer=''; _pinAttempts=0; updatePinDots();
+  document.getElementById('pinError').style.display='none';
+  document.getElementById('pinConfirmSheet').classList.add('open');
+}
+
+// ══════════════════════════════════════════
+//  AIRTIME
+// ══════════════════════════════════════════
+function selectNet(n){
+  selNet=n;
+  ['mtn','airtel','glo','9mobile'].forEach(function(x){document.getElementById('net-'+x).classList.remove('selected');});
+  document.getElementById('net-'+n).classList.add('selected');
+}
+function buyAirtime(){
+  var phone=document.getElementById('atPhone').value.trim();
+  var amt=parseFloat(document.getElementById('atAmt').value);
+  if(!phone||phone.length<10){showToast('Enter a valid phone number','error');return;}
+  if(isNaN(amt)||amt<50){showToast('Minimum ₦50','error');return;}
+  if(amt>state.balance){showToast('Insufficient balance!','error');return;}
+  var netName=selNet.toUpperCase();
+  state.balance-=amt;
+  state.transactions.unshift({type:'debit',desc:'Airtime – '+netName+' '+phone,cat:'airtime',amount:amt,date:now(),phone:phone,network:netName,ref:genRef()});
+  saveState(); render(); closeSheet('airtimeSheet');
+  showSuccess('📱','Airtime Sent!','₦'+amt.toLocaleString()+' to '+phone,[['Network',netName],['Phone',phone],['Amount',fmt(amt)],['Status','Delivered ✓']]);
+}
+
+// ══════════════════════════════════════════
+//  DATA BUNDLE
+// ══════════════════════════════════════════
+function selectDataNet(n){
+  selDataNet=n; selDataPlan=null;
+  ['mtn','airtel','glo','9mobile'].forEach(function(x){document.getElementById('dnet-'+x).classList.remove('selected');});
+  document.getElementById('dnet-'+n).classList.add('selected');
+  renderDataPlans(n);
+}
+function renderDataPlans(net){
+  var plans=DATA_PLANS[net]||[];
+  var grid=document.getElementById('dataPlansGrid'); grid.innerHTML='';
+  plans.forEach(function(p){
+    var btn=document.createElement('button');
+    btn.style.cssText='background:var(--card2);border:2px solid var(--border);border-radius:14px;padding:12px 8px;cursor:pointer;text-align:center;font-family:"Sora",sans-serif;transition:all .15s;';
+    btn.onclick=(function(plan){return function(){
+      selDataPlan=plan;
+      document.querySelectorAll('#dataPlansGrid button').forEach(function(b){b.style.borderColor='var(--border)';b.style.background='var(--card2)';});
+      this.style.borderColor='var(--purple)'; this.style.background='rgba(108,99,255,.15)';
+    };})(p);
+    btn.innerHTML='<div style="font-weight:800;font-size:14px;color:#fff;">'+p.label+'</div><div style="color:var(--purple);font-weight:700;font-size:13px;margin-top:3px;">'+fmt(p.price)+'</div><div style="color:var(--muted);font-size:10px;margin-top:2px;">'+p.days+'</div>';
+    grid.appendChild(btn);
+  });
+}
+function buyData(){
+  var phone=document.getElementById('dtPhone').value.trim();
+  if(!phone||phone.length<10){showToast('Enter a valid phone number','error');return;}
+  if(!selDataPlan){showToast('Select a data plan','error');return;}
+  if(selDataPlan.price>state.balance){showToast('Insufficient balance!','error');return;}
+  state.balance-=selDataPlan.price;
+  state.transactions.unshift({type:'debit',desc:'Data – '+selDataNet.toUpperCase()+' '+selDataPlan.label+' – '+phone,cat:'data',amount:selDataPlan.price,date:now(),phone:phone,network:selDataNet.toUpperCase(),plan:selDataPlan.label,ref:genRef()});
+  saveState(); render(); closeSheet('dataSheet');
+  showSuccess('📶','Data Purchased!',selDataPlan.label+' sent to '+phone,[['Network',selDataNet.toUpperCase()],['Plan',selDataPlan.label],['Phone',phone],['Amount',fmt(selDataPlan.price)],['Valid for',selDataPlan.days],['Status','Active ✓']]);
+}
+
+// ══════════════════════════════════════════
+//  BILLS
+// ══════════════════════════════════════════
+function selectBill(b,el){
+  selBill=b;
+  document.querySelectorAll('.bill-btn').forEach(function(x){x.classList.remove('selected');});
+  el.classList.add('selected');
+  document.getElementById('metreNameWrap').style.display=b==='electricity'?'block':'none';
+  document.getElementById('blAcctLabel').textContent=b==='electricity'?'Meter Number':'Meter / Account No.';
+  if(b!=='electricity')document.getElementById('blMetreName').value='';
+}
+function toggleMeterType(){
+  // token box only relevant after payment; nothing to toggle live, placeholder for future use
+}
+function payBill(){
+  var acct=document.getElementById('blAcct').value.trim();
+  var amt=parseFloat(document.getElementById('blAmt').value);
+  var metre=document.getElementById('blMetreName')?document.getElementById('blMetreName').value.trim():'';
+  var isElec=selBill==='electricity';
+  var disco=isElec?document.getElementById('blDisco').value:'';
+  var meterType=isElec?document.getElementById('blMeterType').value:'';
+  var billNames={electricity:'Electricity',dstv:'DSTV',gotv:'GoTV',water:'Water Bill',internet:'Internet',waec:'WAEC/NECO',betting:'Betting',government:'Govt Levy',health:'HMO/Health'};
+  var billName=billNames[selBill]||selBill;
+  if(!acct){showToast('Enter meter or account number','error');return;}
+  if(isNaN(amt)||amt<100){showToast('Minimum ₦100','error');return;}
+  if(amt>state.balance){showToast('Insufficient balance!','error');return;}
+  state.balance-=amt;
+  var tx={type:'debit',desc:(isElec?disco+' Electricity Payment':billName+' Payment'),cat:'bills',amount:amt,date:now(),acct:acct,ref:genRef()};
+  if(metre)tx.metre=metre;
+  var token=null;
+  if(isElec){
+    tx.disco=disco;
+    tx.meterType=meterType;
+    if(meterType==='prepaid'){
+      token=genToken();
+      tx.token=token;
+    }
+  }
+  state.transactions.unshift(tx);
+  saveState(); render(); closeSheet('billsSheet');
+  var rows=[['Bill Type',isElec?'Electricity ('+disco+')':billName],['Meter/Account',acct],['Amount',fmt(amt)]];
+  if(metre)rows.splice(2,0,['Metre Name',metre]);
+  if(isElec)rows.splice(2,0,['Meter Type',meterType==='prepaid'?'Prepaid':'Postpaid']);
+  if(token)rows.push(['Token',token]);
+  rows.push(['Status','Paid ✓']);
+  showSuccess(isElec?'⚡':'💡',isElec?'Electricity Paid!':'Bill Paid!',billName+' payment confirmed.',rows);
+}
+function copyToken(){
+  var t=document.getElementById('tokenBoxValue').textContent;
+  try{navigator.clipboard.writeText(t.replace(/-/g,''));}catch(e){}
+  showToast('Token copied 📋 — insert it into your meter','info');
+}
+
+// ══════════════════════════════════════════
+//  ADD FUNDS
+// ══════════════════════════════════════════
+function addFunds(){
+  var amt=parseFloat(document.getElementById('afAmt').value);
+  var method=document.getElementById('afMethod').value;
+  if(isNaN(amt)||amt<=0){showToast('Enter a valid amount','error');return;}
+  state.balance+=amt;
+  state.transactions.unshift({type:'credit',desc:'Deposit via '+method,cat:'income',amount:amt,date:now(),ref:genRef()});
+  saveState(); render(); closeSheet('addFundsSheet');
+  showSuccess('💰','Money Added!',fmt(amt)+' credited to your account.',[['Method',method],['Amount',fmt(amt)],['New Balance',fmt(state.balance)],['Status','Credited ✓']]);
+}
+
+// ══════════════════════════════════════════
+//  SAVINGS
+// ══════════════════════════════════════════
+function startTargetSavings(){
+  var name=document.getElementById('tsGoalName').value.trim();
+  var target=parseFloat(document.getElementById('tsTarget').value);
+  var deposit=parseFloat(document.getElementById('tsDeposit').value);
+  var date=document.getElementById('tsDate').value;
+  if(!name){showToast('Enter a goal name','error');return;}
+  if(isNaN(target)||target<=0){showToast('Enter target amount','error');return;}
+  if(isNaN(deposit)||deposit<=0){showToast('Enter initial deposit','error');return;}
+  if(deposit>state.balance){showToast('Insufficient balance!','error');return;}
+  if(!date){showToast('Select target date','error');return;}
+  state.balance-=deposit; state.savings+=deposit; state.savingsGoal=target;
+  state.transactions.unshift({type:'debit',desc:'Target Savings – '+name,cat:'savings',amount:deposit,date:now(),ref:genRef()});
+  saveState(); render(); closeSheet('targetSavingsSheet');
+  showSuccess('🎯','Savings Started!','Earning 12% p.a. on your savings.',[['Goal',name],['Target',fmt(target)],['Deposited',fmt(deposit)],['Rate','12% p.a.'],['Maturity',date]]);
+}
+function doFlexSavings(){
+  var amt=parseFloat(document.getElementById('fsAmt').value);
+  if(isNaN(amt)||amt<=0){showToast('Enter a valid amount','error');return;}
+  if(amt>state.balance){showToast('Insufficient balance!','error');return;}
+  state.balance-=amt; state.savings+=amt;
+  state.transactions.unshift({type:'debit',desc:'Flex Savings Deposit',cat:'savings',amount:amt,date:now(),ref:genRef()});
+  saveState(); render(); closeSheet('flexSavingsSheet');
+  showSuccess('💚','Savings Added!',fmt(amt)+' moved to Flex Savings. Earning 8% p.a.',[['Amount',fmt(amt)],['Rate','8% p.a.'],['Total Savings',fmt(state.savings)]]);
+}
+function doFixedDeposit(){
+  var amt=parseFloat(document.getElementById('fdAmt').value);
+  var dur=document.getElementById('fdDuration').value;
+  if(isNaN(amt)||amt<50000){showToast('Minimum ₦50,000 for Fixed Deposit','error');return;}
+  if(amt>state.balance){showToast('Insufficient balance!','error');return;}
+  state.balance-=amt; state.savings+=amt;
+  state.transactions.unshift({type:'debit',desc:'Fixed Deposit – '+dur,cat:'savings',amount:amt,date:now(),ref:genRef()});
+  saveState(); render(); closeSheet('fixedDepositSheet');
+  showSuccess('🔒','Fixed Deposit Locked!','Your funds are locked and earning interest.',[['Amount',fmt(amt)],['Duration',dur],['Status','Locked ✓']]);
+}
+function openKidsAccount(){
+  var name=document.getElementById('kidsName').value.trim();
+  var dob=document.getElementById('kidsDob').value;
+  var amt=parseFloat(document.getElementById('kidsAmt').value);
+  if(!name){showToast('Enter child\'s name','error');return;}
+  if(!dob){showToast('Enter date of birth','error');return;}
+  if(isNaN(amt)||amt<=0){showToast('Enter initial deposit','error');return;}
+  if(amt>state.balance){showToast('Insufficient balance!','error');return;}
+  state.balance-=amt; state.savings+=amt;
+  state.transactions.unshift({type:'debit',desc:'Kids Account – '+name,cat:'savings',amount:amt,date:now(),ref:genRef()});
+  saveState(); render(); closeSheet('kidsAccountSheet');
+  showSuccess('👶','Kids Account Opened!',name+'\'s account is now active. Earning 10% p.a.',[['Child',name],['DOB',dob],['Deposit',fmt(amt)],['Rate','10% p.a.']]);
+}
+
+// ══════════════════════════════════════════
+//  LOANS
+// ══════════════════════════════════════════
+function applyLoan(amtId,loanName,periodId){
+  var amt=parseFloat(document.getElementById(amtId).value);
+  var period=periodId?document.getElementById(periodId).value:'N/A';
+  if(isNaN(amt)||amt<=0){showToast('Enter loan amount','error');return;}
+  if(amt>500000){showToast('Exceeds your credit limit of ₦500,000','error');return;}
+  state.balance+=amt;
+  state.transactions.unshift({type:'credit',desc:loanName+' Disbursement',cat:'loan',amount:amt,date:now(),ref:genRef()});
+  saveState(); render();
+  var sheetId=loanName.toLowerCase().replace(/ /g,'')+'Sheet';
+  document.querySelectorAll('.overlay.open').forEach(function(o){o.classList.remove('open');});
+  showSuccess('✅','Loan Approved!','₦'+amt.toLocaleString()+' disbursed to your account.',[['Loan Type',loanName],['Amount',fmt(amt)],['Repayment Period',period],['Status','Disbursed ✓']]);
+}
+function activateOverdraft(){
+  var limit=document.getElementById('odLimit').value;
+  closeSheet('overdraftSheet');
+  showToast('Overdraft of '+fmt(parseInt(limit))+' activated! ✓');
+}
+
+// ══════════════════════════════════════════
+//  PIN FLOW
+// ══════════════════════════════════════════
+function maskAcct(n){
+  // OPay style: show first 3 and last 3, mask middle → e.g. 801****678
+  var s=String(n);
+  if(s.length<6)return s;
+  return s.slice(0,3)+'****'+s.slice(-3);
+}
+function updatePinDots(){for(var i=0;i<4;i++){var d=document.getElementById('pd'+i);d.className='pin-dot'+(i<_pinBuffer.length?' filled':'');}}
+function pinInput(d){if(_pinBuffer.length>=4)return;_pinBuffer+=d;updatePinDots();if(_pinBuffer.length===4)setTimeout(pinSubmit,180);}
+function pinBackspace(){if(!_pinBuffer.length)return;_pinBuffer=_pinBuffer.slice(0,-1);updatePinDots();document.getElementById('pinError').style.display='none';}
+function pinSubmit(){
+  if(_pinBuffer.length<4){showToast('Enter all 4 digits','error');return;}
+  if(_pinBuffer!==state.pin){
+    _pinAttempts++; _pinBuffer='';
+    for(var i=0;i<4;i++){document.getElementById('pd'+i).className='pin-dot error';}
+    setTimeout(updatePinDots,500);
+    document.getElementById('pinError').style.display='block';
+    if(_pinAttempts>=3){document.getElementById('pinError').textContent='❌ Too many attempts. Transfer cancelled.';setTimeout(cancelPin,1500);}
+    return;
+  }
+  var t=_pendingTx;
+  state.balance-=t.amt;
+  var ref=genRef();
+  var timestamp=now();
+  // use the account number actually entered/selected for this transfer
+  var receiverAcct=t.acctNum||(selContact?selContact.acct:('8'+Math.floor(Math.random()*900000000+100000000)));
+  state.transactions.unshift({type:'debit',desc:'Transfer to '+t.to,cat:'transfer',amount:t.amt,date:timestamp,to:t.to,bank:t.bank,note:t.note,ref:ref,senderAcct:state.accountNumber,receiverAcct:String(receiverAcct)});
+  state.notifications.unshift({icon:'📤',title:'Transfer Sent',body:fmt(t.amt)+' sent to '+t.to+' ('+t.bank+').',time:'Just now'});
+  saveState(); render();
+  document.getElementById('pinConfirmSheet').classList.remove('open');
+  document.getElementById('transferSheet').classList.remove('open');
+  _pendingTx=null; _pinBuffer='';
+  showSuccess('✅','Transfer Successful!','Sent to '+t.to,[
+    ['Sender',state.name.split(' ').slice(0,2).join(' ')],
+    ['From Account',maskAcct(state.accountNumber)],
+    ['Recipient',t.to],
+    ['To Account',maskAcct(String(receiverAcct))],
+    ['Bank',t.bank],
+    ['Amount',fmt(t.amt)],
+    ['Note',t.note||'—'],
+    ['Reference',ref],
+    ['Date & Time',timestamp],
+    ['Status','✅ Completed']
+  ],true);
+}
+function cancelPin(){_pendingTx=null;_pinBuffer='';document.getElementById('pinConfirmSheet').classList.remove('open');}
+
+// ══════════════════════════════════════════
+//  SUCCESS SHEET
+// ══════════════════════════════════════════
+function showSuccess(icon,title,sub,rows,showShare){
+  document.getElementById('sucIcon').textContent=icon;
+  document.getElementById('sucIcon').className='suc-icon pop';
+  document.getElementById('sucTitle').textContent=title;
+  document.getElementById('sucSub').style.display='none';
+  var rw=document.getElementById('receiptWrap');
+  var rb=document.getElementById('receiptRows');
+  rb.innerHTML='';
+  if(rows&&rows.length){
+    rw.style.display='block';
+    // pull the Amount row out to headline it OPay-style, and drop it from the row list
+    var amtRow=rows.filter(function(r){return r[0]==='Amount';})[0];
+    document.getElementById('sucAmount').textContent=amtRow?amtRow[1]:'';
+    document.getElementById('sucTo').textContent=sub||'';
+    var tokenRow=rows.filter(function(r){return r[0]==='Token';})[0];
+    var tb=document.getElementById('tokenBox');
+    if(tokenRow){
+      document.getElementById('tokenBoxValue').textContent=tokenRow[1];
+      tb.style.display='block';
+    } else {
+      tb.style.display='none';
+    }
+    var displayRows=rows.filter(function(r){return r[0]!=='Amount'&&r[0]!=='Token';});
+    displayRows.forEach(function(r){
+      var isAcct=(r[0]==='From Account'||r[0]==='To Account'||r[0]==='Sender Account'||r[0]==='Recipient Account');
+      var isRef=(r[0]==='Reference'||r[0]==='Reference No.');
+      var isStatus=r[0]==='Status';
+      var cls='opr-val'+(isAcct?' acct':'')+(isRef?' ref':'')+(isStatus?' status':'');
+      rb.innerHTML+='<div class="opr-row"><span class="opr-lbl">'+esc(r[0])+'</span><span class="'+cls+'">'+esc(r[1])+'</span></div>';
+    });
+  } else {
+    rw.style.display='none';
+    document.getElementById('sucSub').style.display='block';
+    document.getElementById('sucSub').textContent=sub;
+  }
+  document.getElementById('shareReceiptBtn').style.display=showShare?'block':'none';
+  document.getElementById('successSheet').classList.add('open');
+}
+function shareReceipt(){showToast('Receipt copied to clipboard 📋','info');}
+
+// ══════════════════════════════════════════
+//  TRANSACTION DETAIL
+// ══════════════════════════════════════════
+function openTxDetail(tx){
+  var c=tx.type==='credit';
+  var catIcons={transfer:'↗️',airtime:'📱',data:'📶',bills:'💡',income:'💰',savings:'🏦',loan:'💼',other:'💳'};
+  document.getElementById('txd_title').textContent=c?'Money Received':'Money Sent';
+  document.getElementById('txd_icon').textContent=catIcons[tx.cat]||(c?'📥':'📤');
+  document.getElementById('txd_amount').textContent=(c?'+':'-')+fmt(tx.amount);
+  document.getElementById('txd_amount').style.color=c?'var(--green)':'var(--red)';
+  var st=document.getElementById('txd_status');
+  st.textContent='✅ Completed'; st.style.background='rgba(6,214,160,.15)'; st.style.color='var(--green)';
+  var rows=[['Description',tx.desc]];
+  if(tx.senderAcct) rows.push(['Sender Account',maskAcct(tx.senderAcct)]);
+  if(tx.to)         rows.push(['Recipient',tx.to]);
+  if(tx.receiverAcct) rows.push(['Recipient Account',maskAcct(tx.receiverAcct)]);
+  if(tx.bank) rows.push(['Bank',tx.bank]);
+  if(tx.phone) rows.push(['Phone',tx.phone]);
+  if(tx.network) rows.push(['Network',tx.network]);
+  if(tx.plan) rows.push(['Data Plan',tx.plan]);
+  if(tx.disco) rows.push(['DISCO',tx.disco]);
+  if(tx.meterType) rows.push(['Meter Type',tx.meterType==='prepaid'?'Prepaid':'Postpaid']);
+  if(tx.metre) rows.push(['Metre Name',tx.metre]);
+  if(tx.acct) rows.push(['Meter / Account',tx.acct]);
+  if(tx.token) rows.push(['Token',tx.token]);
+  if(tx.note&&tx.note!=='—') rows.push(['Note',tx.note]);
+  rows.push(['Category',tx.cat.charAt(0).toUpperCase()+tx.cat.slice(1)]);
+  rows.push(['Date & Time',tx.date]);
+  rows.push(['Type',c?'Credit (Inflow)':'Debit (Outflow)']);
+  rows.push(['Reference No.',tx.ref||genRef()]);
+  var rb=document.getElementById('txd_rows'); rb.innerHTML='';
+  rows.forEach(function(r,i){
+    rb.innerHTML+='<div class="rr" style="'+(i===rows.length-1?'border-bottom:none;':'')+'"><span class="rl">'+esc(r[0])+'</span><span class="rv" style="'+(r[0]==='Reference No.'?'color:var(--muted);font-size:11px;letter-spacing:.5px;':'')+'">'+esc(r[1])+'</span></div>';
+  });
+  document.getElementById('txDetailSheet').classList.add('open');
+}
+
+// ══════════════════════════════════════════
+//  CARDS
+// ══════════════════════════════════════════
+function updateFreezeUI(){
+  document.getElementById('freezeTitle').textContent=state.cardFrozen?'Card is Frozen':'Card is Active';
+  document.getElementById('freezeIcon').textContent=state.cardFrozen?'🔒':'❄️';
+  document.getElementById('freezeBtn').textContent=state.cardFrozen?'🔓 Unfreeze Card':'❄️ Freeze Card';
+  document.getElementById('freezeBtn').className='sbtn '+(state.cardFrozen?'green':'blue');
+}
+function toggleFreeze(){
+  state.cardFrozen=!state.cardFrozen; saveState(); updateFreezeUI();
+  showToast(state.cardFrozen?'Card frozen ❄️':'Card unfrozen 🔓');
+}
+function saveLimit(){closeSheet('cardLimitSheet');showToast('Spending limits saved ✓');}
+function requestCard(){
+  var type=document.getElementById('newCardType').value;
+  var cur=document.getElementById('newCardCurrency').value;
+  if(state.balance<1000){showToast('Insufficient balance for card fee','error');return;}
+  state.balance-=1000;
+  state.transactions.unshift({type:'debit',desc:'Card Creation Fee',cat:'bills',amount:1000,date:now(),ref:genRef()});
+  saveState(); render(); closeSheet('newCardSheet');
+  showSuccess('💳','Card Requested!',type+' in '+cur.split('–')[0]+'processing.',[['Type',type],['Currency',cur.split('–')[0]],['Fee','₦1,000'],['Delivery',type.includes('Virtual')?'Instant':'3-5 days']]);
+}
+
+// ══════════════════════════════════════════
+//  SETTINGS ACTIONS
+// ══════════════════════════════════════════
+function saveName(){var v=document.getElementById('inputName').value.trim();if(!v){showToast('Name cannot be empty','error');return;}state.name=v;saveState();render();closeSheet('nameSheet');showToast('Name updated ✓');}
+function saveBankName(){var v=document.getElementById('inputBank').value.trim();if(!v){showToast('Enter bank name','error');return;}state.bankName=v;saveState();render();closeSheet('bankSheet');showToast('Bank name updated ✓');}
+function saveAccount(){var v=document.getElementById('inputAccount').value.replace(/\D/g,'');if(v.length!==10){showToast('Account number must be 10 digits','error');return;}state.accountNumber=v;saveState();render();closeSheet('accountSheet');showToast('Account number updated ✓');}
+function saveBalance(){var v=parseFloat(document.getElementById('inputBalance').value);if(isNaN(v)||v<0){showToast('Enter a valid amount','error');return;}state.balance=v;saveState();render();closeSheet('balanceSheet');showToast('Balance updated to '+fmt(v)+' ✓');}
+function changePin(){
+  var old=document.getElementById('oldPin').value, n=document.getElementById('newPin').value, c=document.getElementById('confirmPin').value;
+  if(old!==state.pin){showToast('Current PIN incorrect','error');return;}
+  if(n.length!==4||isNaN(Number(n))){showToast('PIN must be 4 digits','error');return;}
+  if(n!==c){showToast('PINs do not match','error');return;}
+  state.pin=n; saveState(); closeSheet('pinSheet');
+  document.getElementById('oldPin').value=''; document.getElementById('newPin').value=''; document.getElementById('confirmPin').value='';
+  showToast('PIN changed successfully ✓');
+}
+function changePassword(){
+  var old=document.getElementById('oldPwd').value, n=document.getElementById('newPwd').value, c=document.getElementById('confirmPwd').value;
+  if(old!==state.password){showToast('Current password incorrect','error');return;}
+  if(n.length<8){showToast('Password must be at least 8 characters','error');return;}
+  if(n!==c){showToast('Passwords do not match','error');return;}
+  state.password=n; saveState(); closeSheet('changePasswordSheet');
+  document.getElementById('oldPwd').value=''; document.getElementById('newPwd').value=''; document.getElementById('confirmPwd').value='';
+  showToast('Password changed successfully ✓');
+}
+function verifyBVN(){
+  var bvn=document.getElementById('bvnInput').value.replace(/\D/g,'');
+  if(bvn.length!==11){showToast('BVN must be 11 digits','error');return;}
+  state.bvnVerified=true; saveState(); render(); closeSheet('bvnSheet');
+  showToast('BVN verified successfully ✓');
+}
+function copyAccNum(){
+  try{navigator.clipboard.writeText(state.accountNumber);}catch(e){}
+  showToast('Account number copied 📋','info');
+}
+
+// ══════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════
+function renderNotifs(){
+  var el=document.getElementById('notifList'); el.innerHTML='';
+  document.getElementById('notifBadge').style.display='none';
+  if(!state.notifications.length){el.innerHTML='<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">No notifications</div>';return;}
+  state.notifications.forEach(function(n){
+    var d=document.createElement('div');
+    d.style.cssText='background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:13px 16px;display:flex;gap:12px;align-items:flex-start;';
+    d.innerHTML='<div style="font-size:20px;flex-shrink:0;">'+n.icon+'</div>'+
+      '<div><div style="font-weight:700;font-size:13px;margin-bottom:3px;">'+esc(n.title)+'</div>'+
+      '<div style="color:var(--muted);font-size:12px;line-height:1.5;">'+esc(n.body)+'</div>'+
+      '<div style="color:rgba(255,255,255,.18);font-size:10px;margin-top:4px;">'+esc(n.time)+'</div></div>';
+    el.appendChild(d);
+  });
+}
+function renderNotifSettings(){
+  var items=[{key:'transactions',label:'Transaction Alerts',sub:'Every debit & credit'},{key:'promos',label:'Promotions',sub:'Deals and offers'},{key:'security',label:'Security Alerts',sub:'Login and PIN changes'},{key:'updates',label:'App Updates',sub:'New features'}];
+  var el=document.getElementById('notifToggles'); el.innerHTML='';
+  items.forEach(function(item){
+    var on=state.notifSettings[item.key];
+    var d=document.createElement('div'); d.className='sr'; d.style.borderBottom='1px solid var(--border)';
+    d.innerHTML='<div class="sr-text"><div class="sr-title">'+item.label+'</div><div class="sr-sub">'+item.sub+'</div></div>'+
+      '<div onclick="toggleNotif(\''+item.key+'\')" id="ntgl-'+item.key+'" style="width:46px;height:26px;border-radius:13px;background:'+(on?'var(--green)':'rgba(255,255,255,.15)')+';position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;">'+
+      '<div style="position:absolute;top:3px;left:'+(on?'23':'3')+'px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;"></div></div>';
+    el.appendChild(d);
+  });
+}
+function toggleNotif(k){state.notifSettings[k]=!state.notifSettings[k];renderNotifSettings();}
+function saveNotifSettings(){saveState();closeSheet('notifSettingsSheet');showToast('Notification settings saved ✓');}
+
+// ══════════════════════════════════════════
+//  PERIOD / STATS
+// ══════════════════════════════════════════
+function setPeriod(p){
+  currentPeriod=p;
+  ['week','month','year'].forEach(function(x){document.getElementById('pb-'+x).className='pt'+(x===p?' active':'');});
+  renderChart();
+}
+
+// ══════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════
+var NAV_TABS=['home','cards','savings','stats','settings'];
+function setNav(tab){
+  if(!document.getElementById('page-'+tab))return;
+  NAV_TABS.forEach(function(t){
+    var navEl=document.getElementById('nav-'+t);
+    if(navEl){navEl.className='nav-item'+(t===tab?' active':'');var dot=navEl.querySelector('.nav-dot');if(t!==tab&&dot)navEl.removeChild(dot);if(t===tab&&!navEl.querySelector('.nav-dot')){var d=document.createElement('div');d.className='nav-dot';navEl.appendChild(d);}}
+    document.getElementById('page-'+t).className='page'+(t===tab?' active':'');
+  });
+  // handle extra pages not in nav (loans)
+  if(document.getElementById('page-loans'))document.getElementById('page-loans').className='page'+(tab==='loans'?' active':'');
+}
+
+// ══════════════════════════════════════════
+//  LOGOUT
+// ══════════════════════════════════════════
+function doLogout(){
+  closeSheet('logoutSheet');
+  showToast('Logged out. See you soon! 👋');
+  setTimeout(function(){
+    try{localStorage.removeItem('qp_state');}catch(e){}
+    showScreen('screen-splash');
+    state.balance=0; state.transactions=[];
+    state.notifications=[];
+    render();
+  },1500);
+}
+
+// ══════════════════════════════════════════
+//  PERSIST
+// ══════════════════════════════════════════
+function saveState(){
+  try{localStorage.setItem('qp_state',JSON.stringify({
+    name:state.name, bankName:state.bankName, balance:state.balance,
+    savings:state.savings, savingsGoal:state.savingsGoal,
+    accountNumber:state.accountNumber, pin:state.pin, password:state.password,
+    cardFrozen:state.cardFrozen, bvnVerified:state.bvnVerified,
+    notifSettings:state.notifSettings, transactions:state.transactions,
+    notifications:state.notifications
+  }));}catch(e){}
+}
+function loadState(){
+  try{
+    var s=JSON.parse(localStorage.getItem('qp_state'));
+    if(!s)return;
+    if(s.name)          state.name=s.name;
+    if(s.bankName)      state.bankName=s.bankName;
+    if(s.balance!==undefined) state.balance=s.balance;
+    if(s.savings!==undefined) state.savings=s.savings;
+    if(s.savingsGoal)   state.savingsGoal=s.savingsGoal;
+    if(s.accountNumber) state.accountNumber=s.accountNumber;
+    if(s.pin)           state.pin=s.pin;
+    if(s.password)      state.password=s.password;
+    state.cardFrozen=!!s.cardFrozen;
+    state.bvnVerified=!!s.bvnVerified;
+    if(s.notifSettings) state.notifSettings=s.notifSettings;
+    if(s.transactions&&s.transactions.length) state.transactions=s.transactions;
+    if(s.notifications&&s.notifications.length) state.notifications=s.notifications;
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+loadState();
+render();
+document.getElementById('notifBadge').style.display='block';
+</script>
+</body>
+</html>
